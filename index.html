@@ -2,190 +2,77 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>KEP Labs city</title>
-<meta name="claude:search" content="An interactive 3D portfolio website for KEP Labs (Keshava Elite Projects), drawn as a low-poly city at night. Visitors ride an auto-rickshaw along a glowing road past eight buildings, go inside each one, and open project cards and in-page website previews for KLS Studio, Quanta Studio, Spandraya, QRinGet and GetFilePilot. Navy and orange, with a plain classic page as an alternative. Also: city portfolio, company journey, 3D landing page.">
+<title>KEP Labs Experience City</title>
+<meta name="claude:search" content="An interactive 3D corporate technology campus for KEP Labs (Keshava Elite Projects). Visitors explore nine labelled towers by day or night, enter six-zone product centres, run working engineering, quantum, physics, printing and image demos, start guided presentations by client type, or read a plain classic portfolio. Navy and orange, low-poly. Also: experience centre, virtual showroom, company portfolio city, pitch mode.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
-<style>
-:root{color-scheme:dark;--navy:#0e1a2e;--deep:#0a1322;--orange:#f58e37;--glow:#ffb35c;--paper:#f7f5f0;--ink:#101a2b;--soft:#4a5569;--mist:#c9d3e6}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%}
-body{background:linear-gradient(#0b1426,#223353 70%,#3b4565);color:#fff;font:400 16px/1.55 Outfit,"Trebuchet MS",sans-serif;overflow:hidden}
-h1,h2,h3,h4,p,dl,dd,ul,ol{margin:0;padding:0}
-h1,h2,h3{line-height:1.06;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-a{color:inherit}
-h2:focus{outline:none!important}
-:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
-[hidden]{display:none!important}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 22px;border-radius:999px;background:var(--orange);color:#1b0f02;font-weight:600;text-decoration:none;overflow-wrap:anywhere;text-align:center}
-.btn:hover{background:var(--glow)}
-.ghost{background:#33456af0;color:#fff}.ghost:hover{background:#4a5f8c}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<style>
-#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#stage.hit{cursor:pointer}
-.hud{position:fixed;z-index:5}
-header.hud{top:0;left:0;right:0;display:flex;align-items:flex-start;gap:8px;padding:16px clamp(16px,3vw,36px);pointer-events:none}
-header>*{pointer-events:auto}
-.brand{margin-right:auto;font-weight:700;font-size:22px;min-height:44px;display:flex;align-items:center;gap:10px}
-.brand img{height:66px;display:block}.brand{padding:0}
-header .btn{min-height:44px;padding:6px 18px;font-size:15px;font-weight:500;background:#0e1a2ecc}
-header .btn:hover{background:#26375a}
-#hero{left:clamp(16px,4vw,56px);top:50%;transform:translateY(-54%);width:min(430px,calc(100vw - 32px));text-shadow:0 2px 18px #0a1322}
-#hero h1{font-size:clamp(38px,5.4vw,66px)}
-#hero p{margin:18px 0 26px;font-size:18px;color:#e3e9f5;max-width:38ch}
-#hero div{display:flex;flex-wrap:wrap;gap:10px}
-#hero small{display:block;margin-top:18px;font-size:14px;color:var(--mist)}
-#stop{left:clamp(16px,4vw,56px);bottom:118px;width:min(400px,calc(100vw - 32px));text-shadow:0 2px 16px #0a1322}
-#stop h2{font-size:clamp(32px,4vw,48px)}
-#stop{transition:opacity .35s}#stop.moving{opacity:0;pointer-events:none}
-#stop p{margin:8px 0 16px;font-size:18px;color:#e3e9f5}
-#stop div{display:flex;flex-wrap:wrap;gap:10px}
-#route{left:50%;transform:translateX(-50%);bottom:20px;max-width:calc(100vw - 24px);background:#0c1627e6;border-radius:999px;padding:6px;box-shadow:0 10px 30px #0006;overflow-x:auto;scrollbar-width:none}
-#route::-webkit-scrollbar{display:none}
-#route ol{display:flex;list-style:none;position:relative;width:max-content}
-#route button{position:relative;min-height:48px;padding:16px 15px 4px;font-size:15px;font-weight:500;color:var(--mist);border-radius:999px;white-space:nowrap}
-#route button::before{content:"";position:absolute;top:8px;left:0;right:0;height:3px;background:#33456a}
-#route li:first-child button::before{left:50%}#route li:last-child button::before{right:50%}
-#route button::after{content:"";position:absolute;top:4px;left:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#56698f}
-#route .done::before,#route .done::after,#route .on::after{background:var(--orange)}
-#route .on::before{background:linear-gradient(90deg,var(--orange) 50%,#33456a 50%)}
-#route .on::after{box-shadow:0 0 0 4px #f58e3755}
-#route .on,#route button:hover{color:#fff}
-.tag{position:fixed;left:0;top:0;z-index:3;padding:6px 10px;font-weight:600;font-size:16px;line-height:1.15;background:#0c1627b8;border-radius:8px;white-space:nowrap;will-change:transform}
-body::after{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,#0a1322d9,#0a132200 46%);transition:opacity .5s}
-body[data-mode=room]::after{background:linear-gradient(#13203a,#13203ae0 70px,#13203a00 170px)}body.classic::after{opacity:0}
-.tag span{display:none;font-size:14px;font-weight:500}
-.tag.hot,.tag:hover,.tag:focus-visible{background:var(--orange);color:#1b0f02;z-index:4}
-.tag.hot span,.tag:hover span,.tag:focus-visible span{display:block}
-.tag.main{background:var(--orange);color:#1b0f02;min-height:40px;padding:8px 14px}
-.tag.main:hover{background:var(--glow)}
-#veil{position:fixed;inset:0;z-index:6;background:var(--deep);opacity:0;pointer-events:none;transition:opacity .42s}
-#veil.on{opacity:1}
-@media(max-aspect-ratio:1/1){body[data-mode=room] .tag{width:min(300px,86vw);min-height:42px;font-size:16px;display:block;background:#24365a}body[data-mode=room] .tag.main{background:var(--orange)}}
-@media(max-width:760px){
- body:not([data-mode=room])::after{background:linear-gradient(#0a1322d9,#0a132200 42%,#0a132200 62%,#0a1322d9)}
- .tag{font-size:13px;padding:4px 6px}
- #hero{top:84px;transform:none}#hero h1{font-size:38px}#hero p{margin:10px 0 16px;font-size:16px}#hero small{display:none}
- #stop{bottom:92px}#stop p{margin:4px 0 12px;font-size:16px}
- #route{bottom:12px}#route button{padding-inline:12px}
- header.hud{padding:10px 16px}header .btn{padding:6px 13px;font-size:14px}.brand img{height:50px}
-}
-@media(max-height:560px){#hero h1{font-size:34px}#hero small{display:none}#hero p{margin:8px 0 12px;font-size:16px}#stop h2{font-size:28px}#stop{bottom:88px}}
-</style>
+<body data-view="home" data-mode="all">
 <canvas id="stage" aria-hidden="true"></canvas>
 <div id="tags"></div>
-<header class="hud">
-  <button class="brand" id="home" aria-label="KEP Labs, show the whole city"><img src="logo.png" alt=""></button>
-  <button class="btn ghost" id="back" hidden>Back to city</button>
-  <button class="btn ghost" id="toClassic">Classic view</button>
+
+<header id="top">
+  <button class="brand" data-view-to="home" aria-label="Keshava Elite Projects, back to the welcome screen"><img src="logo.png" alt=""></button>
+  <nav id="modes" aria-label="Experience mode"><button data-view-to="pitch">Client Pitch</button><button data-view-to="city">Explore City</button><button data-view-to="demos">Technical Demo</button><button data-view-to="classic">Classic</button></nav>
+  <label class="sr" for="modeSel">Experience mode</label><select id="modeSel"><option value="home">Welcome</option><option value="pitch">Client Pitch</option><option value="city">Explore City</option><option value="demos">Technical Demo</option><option value="classic">Classic</option></select>
+  <button class="chip" id="openSearch">Search</button><button class="chip" id="openMap">Map</button>
 </header>
-<section class="hud" id="hero">
-  <h1>Keshava Elite Projects</h1>
-  <p>Powering Industry 5.0 from India. We turned our work into a city: ride through it and step inside each product.</p>
-  <div><button class="btn" id="start">Start the journey</button></div>
-  <small>Scroll to drive to the next stop, drag to look around, or pick any building.</small>
+
+<main id="home">
+  <h1>KEP Labs Experience City</h1>
+  <p class="tagline">Walk Through the Future of Engineering.</p>
+  <p class="lead">Discover our products, scientific platforms, engineering capabilities and research ecosystem.</p>
+  <div class="ways">
+    <button data-view-to="pitch"><b>Client Pitch Mode</b><span>Guided corporate presentation</span></button>
+    <button data-view-to="city"><b>Explore the City</b><span>Immersive 3D exploration</span></button>
+    <button data-view-to="demos"><b>Technical Demo</b><span>Direct product demonstrations</span></button>
+    <button data-view-to="classic"><b>Classic Portfolio</b><span>Lightweight corporate overview</span></button>
+  </div>
+  <p class="made">Built in India. Designed for the World. <span id="load" role="status">Loading the 3D city<i><u></u></i></span></p>
+</main>
+
+<div id="views" class="cluster" role="group" aria-label="City view">
+  <div class="seg"><button data-cv="iso">Isometric</button><button data-cv="aerial">Aerial</button><button data-cv="street">Street</button></div>
+  <div class="seg"><button data-zoom="1.25" aria-label="Zoom out">−</button><button data-zoom=".8" aria-label="Zoom in">+</button><button id="resetCam">Reset</button><button id="night">Night</button></div>
+</div>
+
+<section id="stop" aria-live="polite" hidden><h2></h2><p></p><div class="row"><button class="btn" id="goIn">Enter centre</button><button class="btn ghost" id="goNext">Next stop</button></div></section>
+<button class="btn ghost" id="skip" hidden>Skip ride</button>
+<nav id="route" aria-label="Destinations"><ol></ol></nav>
+<nav id="bar" aria-label="Experience centre" hidden></nav>
+
+<aside id="zone" role="dialog" aria-labelledby="zoneT" hidden>
+  <header><div><p id="zoneOf"></p><h2 id="zoneT" tabindex="-1"></h2></div><button class="ico" id="zoneFull" aria-pressed="false">Expand</button><button class="ico x" id="zoneX" aria-label="Close">&times;</button></header>
+  <div class="body" id="zoneB"></div>
+</aside>
+
+<section id="picker" hidden><div>
+  <h2>Who are you presenting to?</h2><p>Choose the audience. The right towers open in order, without driving through the city.</p>
+  <div id="auds"></div>
+  <div class="row"><label for="mins">Planned length</label><select id="mins"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select></div>
+  <details><summary>Keyboard shortcuts</summary><dl class="keys"><div><dt>→ ←</dt><dd>Next or previous step</dd></div><div><dt>Space</dt><dd>Play or pause the demo</dd></div><div><dt>F</dt><dd>Full screen</dd></div><div><dt>M</dt><dd>City map</dd></div><div><dt>H</dt><dd>Headquarters</dd></div><div><dt>R</dt><dd>Reset camera</dd></div><div><dt>Esc</dt><dd>Close panel or exit</dd></div></dl></details>
+</div></section>
+<section id="pitch" aria-label="Presenter controls" hidden>
+  <div class="info"><p id="pT"></p><b id="pS"></b></div>
+  <div class="row"><button class="btn ghost" id="pPrev">Previous</button><button class="btn ghost" id="pDemo">Play demo</button><button class="btn" id="pNext">Next</button><button class="btn ghost" id="pNotes" aria-pressed="false">Notes</button><button class="btn ghost" id="pFull">Full screen</button><button class="btn ghost" id="pExit">Exit</button></div>
+  <div class="bar"><i></i></div><p id="pNote" hidden></p>
 </section>
-<section class="hud" id="stop" aria-live="polite" hidden><h2></h2><p></p><div><button class="btn" id="enter">Go inside</button><button class="btn ghost" id="next">Next stop</button></div></section>
-<nav class="hud" id="route" aria-label="Stops on the journey"><ol></ol></nav>
+
+<section id="demos" class="sheet"></section>
+<section id="classic" class="sheet"></section>
 <div id="veil"></div>
 
-<style>
-#card{position:fixed;z-index:8;background:var(--paper);color:var(--ink);border-radius:20px;right:clamp(16px,4vw,56px);top:50%;transform:translateY(-52%);width:min(420px,40vw);max-height:calc(100vh - 210px);overflow:auto;padding:28px;box-shadow:0 24px 60px #0008}
-#card h2,#project h2{font-size:clamp(28px,3vw,38px);margin:0 48px 14px 0}
-.body{color:var(--soft)}
-.body h4,.body dt{color:var(--ink);font-weight:600;font-size:17px;margin-top:14px}
-.body .big{color:var(--ink);font-size:23px;line-height:1.35;font-weight:500;margin:6px 0 16px;overflow-wrap:anywhere}
-.body .list{padding-left:18px;margin-top:8px}
-.body .list li::marker{color:#c96510}
-.body dl div+div,.body p+dl{margin-top:12px}.body dl dt{margin:0}
-.founder{margin:0 0 18px;display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
-.founder img{width:150px;height:150px;border-radius:16px;display:block}
-.founder b{display:block;color:var(--ink);font-size:20px;line-height:1.2}.founder span{color:#a34d08;font-weight:500}.founder p{font-size:15px;line-height:1.4;margin-top:6px}
-.chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px!important}
-.chips li{background:#e6e2d8;color:var(--ink);border-radius:999px;padding:4px 12px;font-size:15px}
-.years{list-style:none}
-.years li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding-bottom:16px;position:relative}
-.years b{font-size:21px;line-height:1.3;color:#b4560a}
-.years h4{margin:0!important;line-height:1.35}
-.x{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;background:#e6e2d8;color:var(--ink);font-size:22px;line-height:1;z-index:2}
-.x:hover{background:#d8d2c4}
-#project{position:fixed;inset:0;margin:auto;border:0;padding:0;z-index:9;width:min(1120px,calc(100vw - 32px));height:min(620px,calc(100vh - 48px));max-width:none;max-height:none;border-radius:22px;overflow:hidden;background:var(--paper);color:var(--ink)}
-#project[open]{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
-#project::backdrop{background:#0a1322cc}
-.shot{background:var(--navy);display:grid;place-items:center;padding:32px;align-content:center;gap:14px}
-.browser{width:100%;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 20px 50px #0007}
-.browser>div:first-child{display:flex;gap:7px;align-items:center;background:#e6e2d8;padding:9px 14px;color:#4a5569;font-size:14px;overflow-wrap:anywhere}
-.browser i{width:11px;height:11px;border-radius:50%;background:#b9b3a5;flex:none}.browser i:nth-child(3){margin-right:8px}
-.browser img,.browser canvas{display:block;width:100%;aspect-ratio:1.6;object-fit:cover;object-position:top}
-.shot small{color:var(--mist);font-size:14px}
-.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;padding:16px;background:#fff;list-style:none;color:var(--ink)}
-.tools li{background:#fdeae6;border-radius:10px;padding:12px;font-weight:500;font-size:15px;line-height:1.25;min-height:66px;display:flex;align-items:end}
-.tools li:nth-child(n+7){background:#e6eef9}.tools li:nth-child(n+10){background:#eae6f8}
-.info{padding:28px;overflow:auto;display:flex;flex-direction:column;gap:14px}
-.info .pn{display:flex;gap:6px}
-.info .pn button{width:44px;height:44px;border-radius:50%;background:#e6e2d8;display:grid;place-items:center}
-.info .pn button:hover{background:#d8d2c4}
-.info .pn svg{width:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#project h2{margin:0}
-.info .sub{font-size:19px;color:#a34d08;font-weight:500;margin-top:-8px}
-.info .btn{margin-top:auto;background:var(--ink);color:#fff}.info .btn:hover{background:#24365a}
-@media(max-width:760px){
- #card{left:12px;right:12px;top:auto;bottom:12px;transform:none;width:auto;max-height:52vh;padding:22px}
- #project[open]{display:block;overflow:auto;height:calc(100vh - 24px);width:calc(100vw - 24px)}
- .shot{padding:18px;padding-top:66px}.info{padding:22px;overflow:visible}
-}
-</style>
-<style>
-#site{position:fixed;inset:0;margin:auto;padding:0;border:0;width:min(1240px,calc(100vw - 32px));height:calc(100vh - 32px);max-width:none;max-height:none;border-radius:18px;overflow:hidden;background:#fff;color:var(--ink)}
-#site[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
-#site::backdrop{background:#0a1322e6}
-#site header{display:flex;align-items:center;gap:14px;background:var(--navy);color:#fff;padding:10px 14px;flex-wrap:wrap}
-#site header b{font-size:18px}#site header .btn{min-height:44px;padding:6px 18px;background:var(--orange);color:#1b0f02;font-size:15px}
-#siteUrl{color:var(--mist);overflow-wrap:anywhere}#siteNote{margin-left:auto;color:#ffc890;font-size:15px}
-#siteTab{font-size:15px;color:var(--mist);min-height:44px;display:flex;align-items:center}
-#siteView{overflow:auto;background:#fff;outline:none}#siteView img{display:block;width:100%}#siteView iframe{display:block;border:0;width:100%;height:100%}
-.plain{max-width:860px;margin:auto;padding:36px 20px;display:grid;gap:18px}.plain h2{font-size:42px}.plain .sub{font-size:20px;color:#a34d08;margin-top:-10px}
-.plain .browser{border:1px solid #d8d2c4;box-shadow:none}
-@media(max-width:760px){#site{width:100vw;height:100vh;border-radius:0}#siteUrl,#siteNote{display:none}#siteTab{margin-left:auto}.founder{grid-template-columns:104px 1fr}.founder img{width:104px;height:104px}}
-</style>
-<dialog id="site" aria-labelledby="siteName"><header><button class="btn" id="siteBack">Back to portfolio</button><b id="siteName"></b><span id="siteUrl"></span><span id="siteNote"></span><a id="siteTab" target="_blank" rel="noopener">New tab</a></header><div id="siteView" tabindex="0"></div></dialog>
-<aside id="card" role="dialog" aria-labelledby="cardT" hidden><button class="x" id="cardX" aria-label="Close">&times;</button><h2 id="cardT" tabindex="-1"></h2><div class="body"></div></aside>
-<dialog id="project" aria-labelledby="projT"><button class="x" id="projX" aria-label="Close">&times;</button><div class="shot"></div><div class="info"></div></dialog>
+<dialog id="map" aria-labelledby="mapT"><header><h2 id="mapT">City map</h2><button class="ico x" data-close aria-label="Close">&times;</button></header><svg viewBox="-82 -84 164 152" id="mapS" role="group" aria-label="Map of the campus"></svg><ul id="mapL"></ul>
+  <div class="opts"><label><input type="checkbox" id="oRide" checked> Ride the auto-rickshaw between stops</label><label><input type="checkbox" id="oCalm"> Reduce motion</label></div></dialog>
+<dialog id="search" aria-labelledby="searchT"><header><h2 id="searchT">Search</h2><button class="ico x" data-close aria-label="Close">&times;</button></header><label class="sr" for="q">Search towers, products and demos</label><input id="q" type="search" placeholder="Try robotics, printing or Bell state" autocomplete="off"><ul id="hits"></ul></dialog>
+<dialog id="site" aria-labelledby="siteName"><header><button class="btn" data-close>Back to portfolio</button><b id="siteName"></b><span id="siteUrl"></span><button class="btn ghost" id="siteMode" hidden></button><a id="siteTab" target="_blank" rel="noopener">New tab</a></header><div id="siteView" tabindex="0"></div></dialog>
 
-<style>
-#classic{display:none}
-.classic{overflow:auto;height:auto;background:var(--paper);color:var(--ink);color-scheme:light}
-.classic>.hud,.classic #stage,.classic #tags,.classic #card{display:none!important}
-.classic #classic{display:block}
-#classic #toCity{background:var(--orange);color:#1b0f02}
-#classic .body h3{color:var(--ink)!important}#classic .navyb .body h3{color:#fff!important}
-#classic section,#classic footer,.ctop{padding:clamp(40px,6vw,84px) max(16px,calc(50vw - 590px))}
-.ctop{background:var(--navy);color:#fff;padding-top:22px!important}
-.ctop nav{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;font-size:22px;margin-bottom:clamp(40px,7vw,90px)}
-.ctop nav img{height:78px}
-.ctop h1{font-size:clamp(40px,7vw,84px)}
-.ctop p{font-size:21px;color:#ffc890;margin-top:14px}
-#classic h2{font-size:clamp(30px,4vw,46px);margin-bottom:22px}
-#classic h3{font-size:24px;margin-bottom:10px}
-.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px}
-.vision{background:var(--orange);color:#1b0f02}.vision p{font-size:clamp(25px,3.4vw,42px);line-height:1.18;font-weight:600;max-width:24em}
-.years.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:22px;border-top:4px solid var(--orange);padding-top:18px}
-.years.row li{display:block}
-#classic .prod{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,5vw,64px);align-items:center;border-top:1px solid #d8d2c4}
-.prod .sub{font-size:20px;color:#a34d08;font-weight:500;margin:-14px 0 12px}
-.prod .body{margin-bottom:20px}.prod .browser{border:1px solid #d8d2c4;box-shadow:none}
-.navyb{background:var(--navy);color:#fff}.navyb .body{color:#d5ddec}.navyb .body h4,.navyb .body dt,.navyb .body .big{color:#fff}
-</style>
-<main id="classic"></main>
-
-<script src="data.js"></script>
-<script src="ui.js"></script>
+<script src="config.js"></script>
+<script src="demos.js"></script>
+<script src="app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>UI.stage(70, "Building the 3D city");</script>
 <script src="city.js"></script>
 </body>
 </html>
