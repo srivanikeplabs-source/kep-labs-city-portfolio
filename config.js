@@ -2,7 +2,7 @@
 const QR = "1111111001000000101111111|1000001001000011101000001|1011101010110010001011101|1011101011010110001011101|1011101010111010101011101|1000001011001001001000001|1111111010101010101111111|0000000011010000100000000|1011111001011110001111100|1101010111010100010100010|0101001100110011001101011|0110110110001001100000001|1001001110101111111110111|1111000100101000100101010|1011111000001001100111011|1011100010110011111110001|1010101001011111111110100|0000000010010001100011000|1111111000000100101010111|1000001010101000100011000|1011101011011111111110100|1011101011110010111011111|1011101011001100000001101|1000001001110011110111001|1111111010111100000111111".split("|");
 
 const CONFIG = {
-  version: "2.0",
+  version: "2.2",
   /* Name used everywhere for the quantum product. Change this one line once a brand is approved. */
   quantumName: "Quanta Studio",
   tagline: "Walk Through the Future of Engineering.",
@@ -26,7 +26,7 @@ const DISTRICTS = {
   scientific: { name: "Scientific District", c: "#7a5cff" },
   enterprise: { name: "Enterprise District", c: "#0f9d70" },
   academic: { name: "Research and Academic District", c: "#c2578f" },
-  business: { name: "Client Centre", c: "#d9a441" }
+  business: { name: "Gateway District", c: "#d9a441" }
 };
 
 /* Published on keplabs.in */
@@ -50,7 +50,7 @@ const ENQUIRIES = ["Product Demo", "Institutional Partnership", "Enterprise Solu
 const ZONES = [["overview", "Overview"], ["demo", "Demo"], ["tech", "Technology"], ["apps", "Applications"], ["cases", "Case Studies"], ["desk", "Business Desk"]];
 
 const TOWERS = [
-  { id: "hq", name: "KEP Tower", nav: "Headquarters", district: "corporate", category: "Corporate Headquarters", line: "Company, leadership and technology",
+  { id: "hq", name: "KEP Tower", nav: "KEP Tower", district: "corporate", category: "Corporate Headquarters", line: "Company, leadership and technology",
     heading: "Engineering the Future of Science and Technology",
     about: ["Keshava Elite Projects (KEP Labs) is an Indian DeepTech company building engineering and scientific software platforms across robotics, artificial intelligence, simulation, embedded systems, quantum computing and intelligent automation.",
       "Our vision is to bridge the gap between education, scientific research and industrial engineering through accessible, simulation-driven technologies."],
@@ -72,16 +72,27 @@ const TOWERS = [
     apps: [["Engineering colleges", "Digital labs across departments and batches, alongside physical labs."], ["Faculty development", "Lab exercises that faculty can prepare, repeat and assess."], ["Robotics training", "Kinematics and pick-and-place practice before touching a real arm."], ["Industrial prototyping", "Early checks of circuits and control logic before hardware."]],
     desk: { cta: "Request Institutional Demo", type: "Institutional Partnership", points: ["Institutional licensing", "Faculty development and curriculum integration", "Virtual laboratory deployment", "Workshops and technical support", "Centre of Excellence opportunities"] } },
 
-  { id: "quanta", name: CONFIG.quantumName, nav: "Quantum", product: 1, district: "scientific", category: "Quantum Computing and Research Centre", line: "Quantum computing and research",
+  { id: "quanta", name: CONFIG.quantumName, nav: "Quanta Studio", product: 1, district: "scientific", category: "Quantum Computing and Research Centre", line: "Quantum computing and research",
     heading: "Explore. Experiment. Engineer Quantum Systems.", url: "quantamlabs.keplabs.in", img: "quanta.jpg", page: "quanta-page.jpg",
     about: ["The platform supports quantum computing education, quantum circuit modelling, scientific experimentation and reproducible research workflows.", "Students, faculty and researchers investigate quantum systems through mathematical models, interactive experiments and computational simulation."],
     problem: "Quantum systems are abstract, and real hardware is hard to access.", solution: "Visual, mathematical experiments that run in the browser.", audience: "Students, faculty and researchers.",
-    demos: ["qubit", "gates", "bell", "teleport", "noise"],
+    demos: ["qubit", "gates", "teleport"],
     techTitle: "Research stations",
     tech: [["Quantum fundamentals", "Qubits, superposition and measurement.", "live"], ["Bloch sphere", "State representation and rotation.", "live"], ["Quantum circuits", "Gates and circuits, including a Grover walkthrough.", "live"], ["Post-quantum cryptography", "ML-KEM and ML-DSA demonstrations.", "live"], ["Optimisation", "QAOA energy landscapes.", "live"], ["Research workbench", "Experiment configuration and result analysis.", "plan"], ["Virtual quantum computer", "Simulated hardware parameters.", "plan"]],
     honest: [["Classical simulation", "Every demo in this portfolio computes exact quantum states on your own device."], ["Noise-model simulation", "The noise demo applies a depolarizing model, not measured device data."], ["Quantum hardware", "No demo here runs on a quantum processor."], ["Planned research", "Marked Planned above until released."]],
     apps: [["Undergraduate teaching", "Make superposition, measurement and entanglement visible."], ["Faculty and curriculum", "Structured experiments with stated models and limits."], ["Research groups", "Joint development of reproducible simulation workflows."]],
     desk: { cta: "Request Research Collaboration", type: "Research Collaboration", points: ["Research collaboration", "Institutional demonstrations", "Curriculum and faculty programmes"] } },
+
+  { id: "qbitro", name: "Qbitro Studio", nav: "Qbitro", product: 1, district: "scientific", category: "Quantum Learning and Experimentation", line: "Quantum circuits and virtual labs",
+    heading: "Your quantum ideas. Ready to experiment.", url: "qbitro.keplabs.in", img: "qbitro.jpg", page: "qbitro-page.jpg",
+    about: ["Qbitro Studio is a workspace for designing quantum circuits, running virtual laboratories and studying simulated quantum systems.", "Learners predict an outcome, choose the inputs, run the experiment and record what they found."],
+    problem: "Quantum ideas are hard to test without a lab.", solution: "Guided virtual experiments and a circuit studio in the browser.", audience: "Students, faculty and institutions.",
+    demos: ["bell", "noise", "gates"],
+    techTitle: "Inside Qbitro Studio",
+    tech: [["Circuit Studio", "Place gates, inspect states and compare measurements.", "live"], ["Virtual labs", "Born’s rule, photon polarisation, Bell states, Grover’s search, decoherence and Ramsey interference.", "live"], ["Virtual quantum computer", "Processor connectivity and noise models, all simulated.", "live"], ["Institution tools", "Guided experiments and assignment templates.", "live"], ["Research workflows", "Measurement analysis and reproducible experiments. A preview on the product site.", "research"]],
+    honest: [["Software simulation", "Results come from simulation, not from a physical quantum processor."]],
+    apps: [["Learn quantum", "Guided, interactive experiments for beginners."], ["Build circuits", "Design, run and compare small circuits."], ["Teach a class", "Structured experiments with faculty review."], ["Research pilots", "Help shape the research tools."]],
+    desk: { cta: "Book a Qbitro Demo", type: "Product Demo", points: ["Product demonstration", "Institution pilot", "Faculty demo"] } },
 
   { id: "spandrya", name: "Spandrya", nav: "Spandrya", product: 1, district: "scientific", category: "Interactive Physics and Scientific Learning", line: "Scientific discovery centre",
     heading: "Don’t Learn Physics. Experience It.", url: "spandrya.keplabs.in",
@@ -135,7 +146,15 @@ const TOWERS = [
     casesTitle: "Published evidence",
     desk: { cta: "Propose a Collaboration", type: "Research Collaboration", points: ["Scientific and engineering collaboration", "Government and institutional programmes", "Student and faculty research"] } },
 
-  { id: "contact", name: "Hyderabad Gate", nav: "Client Centre", district: "business", category: "Client Experience Centre", line: "Sales, partnerships and enquiries",
+  { id: "ongole", name: "Ongole Gate", nav: "Ongole", district: "business", category: "Our First Office, Narsapur, Ongole", line: "Where KEP Labs began",
+    heading: "Where the Journey Began.",
+    about: ["Our first office is in Narsapur, Ongole, Andhra Pradesh. This gate marks the start of the KEP Labs story.", "The bull above the arch is a nod to the Ongole breed that carries the region’s name."],
+    timeline: true, demoTitle: "Start with the basics", demos: ["led", "ohm", "pendulum"],
+    techTitle: "What we set out to do", tech: [["Artificial intelligence", "Practical AI for learning and industry."], ["Robotics", "Hands-on robotics for students and engineers."], ["Internet of Things", "Connected sensors and devices."], ["STEM education", "Closing the gap between academia and industry."]],
+    apps: [["Schools", "Early hands-on science and technology learning."], ["Engineering colleges", "Projects, training and academic collaboration."], ["Startups and companies", "Technology development and consulting."]],
+    desk: { cta: "Contact KEP Labs", type: "General Business Enquiry", points: [] } },
+
+  { id: "contact", name: "Hyderabad Gate", nav: "Hyderabad", district: "business", category: "Client Experience Centre", line: "Sales, partnerships and enquiries",
     heading: "Let’s Build the Future Together.",
     about: ["Meet KEP Labs in Hyderabad, or tell us what you need and the right team will reply."],
     contact: true, demoTitle: "Choose a demonstration", demos: ["led", "bell", "pendulum", "print", "image"],
@@ -143,11 +162,27 @@ const TOWERS = [
     apps: [["Product demo", "See a specific product with your use case."], ["Institutional partnership", "Academic licensing and MoUs."], ["Enterprise solutions", "Commercial engineering and software requirements."], ["Research collaboration", "Scientific and engineering work together."], ["Investment enquiry", "Investor and strategic partner communication."]],
     desk: { cta: "Send Business Enquiry", type: "General Business Enquiry", points: [] } }
 ];
+/* The order of the journey through the city */
+const ORDER = ["ongole", "hq", "getfilepilot", "kls", "qringet", "spandrya", "quanta", "qbitro", "campus", "research", "contact"];
+TOWERS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+/* What travels between one stop and the next: [button, caption while moving] */
+const TRIPS = [
+  ["Assemble the robot", "A humanoid robot assembles itself and walks to KEP Tower"],
+  ["Launch the paper rocket", "A paper rocket flies to GetFilePilot"],
+  ["Send the mobile robot", "A mobile robot with a robotic arm drives to KLS Studio"],
+  ["Send the QR robot", "A humanoid robot carries the QR code to QRinGet"],
+  ["Push off", "Action and reaction: throwing balls back pushes the cart forward, and the flywheel’s inertia keeps it spinning"],
+  ["Send the wave", "An encrypted wave travels to Quanta Studio"],
+  ["Send the quantum key", "Encrypted waves carry a key to Qbitro Studio"],
+  ["Send the research drone", "A research drone carries a sample to KEP Campus"],
+  ["Release the atom", "An atom model travels to the Research Centre"],
+  ["Send the satellite", "A research satellite scans its way to Hyderabad"]
+];
 const PLACES = TOWERS, PRODUCTS = TOWERS.filter(t => t.product), byId = id => TOWERS.find(t => t.id === id);
 
 /* Presenter mode: [tower, zone, presenter note] */
 const TOURS = {
-  "University": { title: "University management presentation", steps: [["hq", "overview", "Who KEP Labs is and why simulation matters to engineering education."], ["kls", "overview", "Walk through idea to prototype. Then play the robot arm or LED demo."], ["quanta", "demo", "Show one qubit, then the Bell state. Say clearly that this is classical simulation."], ["campus", "tech", "Ask which department would run a first workshop."], ["contact", "desk", "Agree the next step and complete the enquiry together."]] },
+  "University": { title: "University management presentation", steps: [["hq", "overview", "Who KEP Labs is and why simulation matters to engineering education."], ["kls", "overview", "Walk through idea to prototype. Then play the robot arm or LED demo."], ["quanta", "demo", "Show one qubit, then its gates. The Bell state is in the Qbitro tower. Say clearly that this is classical simulation."], ["campus", "tech", "Ask which department would run a first workshop."], ["contact", "desk", "Agree the next step and complete the enquiry together."]] },
   "School": { title: "School presentation", steps: [["hq", "overview", "Keep the introduction to one minute."], ["spandrya", "demo", "Let a teacher change the pendulum length and predict the period."], ["campus", "tech", "Workshops and teacher orientation."], ["contact", "desk", "Offer a classroom pilot."]] },
   "Industrial customer": { title: "Industrial customer presentation", steps: [["hq", "tech", "Focus on simulation, embedded and robotics."], ["kls", "demo", "Use the robot arm, then the controller."], ["research", "tech", "Be clear that these are research directions."], ["contact", "desk", "Capture the requirement in the customer’s own words."]] },
   "Print shop": { title: "Print shop presentation", steps: [["qringet", "overview", "Start with the counter queue problem."], ["qringet", "demo", "Run one order from scan to pickup."], ["qringet", "apps", "Pick the use case closest to this shop."], ["qringet", "desk", "Confirm current plan prices before quoting."]] },

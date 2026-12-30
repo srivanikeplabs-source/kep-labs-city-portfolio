@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KEP Labs Experience City</title>
-<meta name="claude:search" content="An interactive 3D corporate technology campus for KEP Labs (Keshava Elite Projects). Visitors explore nine labelled towers by day or night, enter six-zone product centres, run working engineering, quantum, physics, printing and image demos, start guided presentations by client type, or read a plain classic portfolio. Navy and orange, low-poly. Also: experience centre, virtual showroom, company portfolio city, pitch mode.">
+<meta name="claude:search" content="An interactive 3D corporate technology campus for KEP Labs (Keshava Elite Projects). Visitors explore eleven labelled towers in journey order, linked by a walking robot, paper rocket, mobile robot arm, waves and research drones by day or night, enter six-zone product centres, run working engineering, quantum, physics, printing and image demos, start guided presentations by client type, or read an About Us page with a winding-road company timeline. Navy and orange, low-poly. Also: experience centre, virtual showroom, company portfolio city, pitch mode.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -14,8 +14,8 @@
 
 <header id="top">
   <button class="brand" data-view-to="home" aria-label="Keshava Elite Projects, back to the welcome screen"><img src="logo.png" alt=""></button>
-  <nav id="modes" aria-label="Experience mode"><button data-view-to="pitch">Client Pitch</button><button data-view-to="city">Explore City</button><button data-view-to="demos">Technical Demo</button><button data-view-to="classic">Classic</button></nav>
-  <label class="sr" for="modeSel">Experience mode</label><select id="modeSel"><option value="home">Welcome</option><option value="pitch">Client Pitch</option><option value="city">Explore City</option><option value="demos">Technical Demo</option><option value="classic">Classic</option></select>
+  <nav id="modes" aria-label="Experience mode"><button data-view-to="pitch">Client Pitch</button><button data-view-to="city">Explore City</button><button data-view-to="demos">Technical Demo</button><button data-view-to="classic">About Us</button></nav>
+  <label class="sr" for="modeSel">Experience mode</label><select id="modeSel"><option value="home">Welcome</option><option value="pitch">Client Pitch</option><option value="city">Explore City</option><option value="demos">Technical Demo</option><option value="classic">About Us</option></select>
   <button class="chip" id="openSearch">Search</button><button class="chip" id="openMap">Map</button>
 </header>
 
@@ -27,7 +27,7 @@
     <button data-view-to="pitch"><b>Client Pitch Mode</b><span>Guided corporate presentation</span></button>
     <button data-view-to="city"><b>Explore the City</b><span>Immersive 3D exploration</span></button>
     <button data-view-to="demos"><b>Technical Demo</b><span>Direct product demonstrations</span></button>
-    <button data-view-to="classic"><b>Classic Portfolio</b><span>Lightweight corporate overview</span></button>
+    <button data-view-to="classic"><b>About Us</b><span>Our company, team and journey</span></button>
   </div>
   <p class="made">Built in India. Designed for the World. <span id="load" role="status">Loading the 3D city<i><u></u></i></span></p>
 </main>
@@ -38,7 +38,8 @@
 </div>
 
 <section id="stop" aria-live="polite" hidden><h2></h2><p></p><div class="row"><button class="btn" id="goIn">Enter centre</button><button class="btn ghost" id="goNext">Next stop</button></div></section>
-<button class="btn ghost" id="skip" hidden>Skip ride</button>
+<p id="say" role="status" hidden></p>
+<button class="btn ghost" id="skip" hidden>Skip</button>
 <nav id="route" aria-label="Destinations"><ol></ol></nav>
 <nav id="bar" aria-label="Experience centre" hidden></nav>
 
@@ -64,7 +65,7 @@
 <div id="veil"></div>
 
 <dialog id="map" aria-labelledby="mapT"><header><h2 id="mapT">City map</h2><button class="ico x" data-close aria-label="Close">&times;</button></header><svg viewBox="-82 -84 164 152" id="mapS" role="group" aria-label="Map of the campus"></svg><ul id="mapL"></ul>
-  <div class="opts"><label><input type="checkbox" id="oRide" checked> Ride the auto-rickshaw between stops</label><label><input type="checkbox" id="oCalm"> Reduce motion</label></div></dialog>
+  <div class="opts"><label><input type="checkbox" id="oRide" checked> Travel between stops with the robots</label><label><input type="checkbox" id="oCalm"> Reduce motion</label></div></dialog>
 <dialog id="search" aria-labelledby="searchT"><header><h2 id="searchT">Search</h2><button class="ico x" data-close aria-label="Close">&times;</button></header><label class="sr" for="q">Search towers, products and demos</label><input id="q" type="search" placeholder="Try robotics, printing or Bell state" autocomplete="off"><ul id="hits"></ul></dialog>
 <dialog id="site" aria-labelledby="siteName"><header><button class="btn" data-close>Back to portfolio</button><b id="siteName"></b><span id="siteUrl"></span><button class="btn ghost" id="siteMode" hidden></button><a id="siteTab" target="_blank" rel="noopener">New tab</a></header><div id="siteView" tabindex="0"></div></dialog>
 

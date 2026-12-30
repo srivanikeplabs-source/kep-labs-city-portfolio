@@ -16,18 +16,39 @@ const chip = s => `<span class="st ${s}">${STATUS[s]}</span>`;
 const caps = a => a.map(([t, d, s]) => `<div class="cap"><b>${t}</b>${s ? chip(s) : ""}<p>${d}</p></div>`).join("");
 const siteBtn = (t, ghost) => t.url ? `<button class="btn${ghost ? " ghost" : ""}" data-site="${t.url}">Open the website</button>` : "";
 const founder = () => `<div class="founder"><img src="rakesh.jpg" alt="Rakesh Veerapaneni" width="128" height="128"><div><b>Rakesh Veerapaneni</b><span>Founder and CEO</span><p>Robotics researcher and entrepreneur, leading KEP Labs in building deep-tech and engineering platforms.</p></div></div>`;
-const years = () => `<ol class="years">${JOURNEY.map(j => `<li><b>${j[0]}</b><div><h4>${j[1]}</h4><p>${j[2]}</p></div></li>`).join("")}</ol>`;
+const years = () => `<ol class="journey">${JOURNEY.map(j => `<li><b class="stone"><i>KEP</i>${j[0]}</b><h4>${j[1]}</h4><p>${j[2]}</p></li>`).join("")}</ol>`;
+/* the winding road behind the years: the KEP auto drives along it as the list is scrolled */
+const AUTO = `<g class="auto"><ellipse cx="0" cy="17" rx="25" ry="4" fill="#0e1a2e33"/><path d="M-21-4h36l8 8v9h-44z" fill="#ffb35c"/><path d="M-22-19q0-3 3-3h27q4 0 6 4l6 14h-5l-5-11h-27v11h-5z" fill="#0e1a2e"/><rect x="-19" y="-2" width="29" height="11" rx="2" fill="#0e1a2e"/><text x="-4.5" y="7" text-anchor="middle">KEP</text><circle cx="-12" cy="13" r="5.5" fill="#0e1a2e"/><circle cx="14" cy="13" r="5.5" fill="#0e1a2e"/><circle cx="-12" cy="13" r="2" fill="#fff"/><circle cx="14" cy="13" r="2" fill="#fff"/></g>`;
+function roads(root) {
+  root.querySelectorAll(".journey").forEach(ol => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("aria-hidden", "true"); ol.append(svg); let path, len = 0, ys = [];
+    let box = ol.parentElement; while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement; box ||= document.documentElement;
+    const drive = () => {
+      if (!path || !ol.isConnected) return; const a = ol.getBoundingClientRect(), b = box.getBoundingClientRect(), end = box.scrollTop + box.clientHeight >= box.scrollHeight - 4, y = end ? 1e6 : Math.max(0, b.top + box.clientHeight * .5 - a.top);
+      let lo = 0, hi = len; for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; path.getPointAtLength(m).y < y ? lo = m : hi = m; }
+      const s = Math.min(len - 24, Math.max(24, lo)), p = path.getPointAtLength(s), q = path.getPointAtLength(s + 6), back = q.x < p.x - .5, tilt = Math.atan2(q.y - p.y, Math.abs(q.x - p.x)) * 180 / Math.PI;
+      const auto = svg.querySelector(".auto"); auto.setAttribute("transform", `translate(${p.x} ${p.y - 6}) scale(${back ? -1 : 1} 1) rotate(${Math.min(24, tilt * .3)})`); auto.querySelector("text").setAttribute("transform", back ? "translate(-9 0) scale(-1 1)" : "");
+      svg.querySelector(".gone").style.strokeDasharray = `${s} ${len}`; ol.querySelectorAll("li").forEach((l, i) => l.classList.toggle("past", ys[i] <= p.y + 12));
+    };
+    const lay = () => {
+      const w = ol.clientWidth, h = ol.offsetHeight; if (!w) return; const e = Math.max(30, Math.min(110, w * .13)); let d = "", px = 0, py = 0; ys = [];
+      [...ol.querySelectorAll("li")].forEach((l, i) => { const x = i % 2 ? w - e : e, t = l.offsetTop, b = t + l.offsetHeight; ys.push(t + 30); d += i ? `C${px} ${py + 70} ${x} ${t - 60} ${x} ${t + 10}` : `M${x} ${t}`; d += `L${x} ${b - 10}`; px = x; py = b - 10; });
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.style.height = h + "px"; svg.innerHTML = `<path class="edge" d="${d}"/><path class="tar" d="${d}"/><path class="gone" d="${d}"/><path class="dash" d="${d}"/>${ys.map((y, i) => `<circle cx="${i % 2 ? w - e : e}" cy="${y}" r="7"/>`).join("")}${AUTO}`; path = svg.querySelector(".tar"); len = path.getTotalLength(); drive();
+    };
+    new ResizeObserver(lay).observe(ol); (box === document.documentElement ? window : box).addEventListener("scroll", drive, { passive: true }); lay();
+  });
+}
 const people = () => `<div class="people">${LEADERS.map(l => `<p><b>${l[0]}</b>, ${l[1]}. ${l[2]}</p>`).join("")}</div>`;
-const contacts = () => `<dl class="facts"><div><dt>Business and partnerships</dt><dd><a href="mailto:${CONFIG.businessEmail}">${CONFIG.businessEmail}</a></dd></div><div><dt>Phone</dt><dd><a href="tel:${CONFIG.phoneRaw}">${CONFIG.phone}</a></dd></div><div><dt>Careers and internships</dt><dd><a href="mailto:${CONFIG.careersEmail}">${CONFIG.careersEmail}</a></dd></div><div><dt>Office</dt><dd>Hyderabad, India</dd></div></dl>`;
+const contacts = () => `<dl class="facts"><div><dt>Business and partnerships</dt><dd><a href="mailto:${CONFIG.businessEmail}">${CONFIG.businessEmail}</a></dd></div><div><dt>Phone</dt><dd><a href="tel:${CONFIG.phoneRaw}">${CONFIG.phone}</a></dd></div><div><dt>Careers and internships</dt><dd><a href="mailto:${CONFIG.careersEmail}">${CONFIG.careersEmail}</a></dd></div><div><dt>Offices</dt><dd>Hyderabad<br>Narsapur, Ongole (our first office)</dd></div></dl>`;
 const ecosystem = () => `<div class="eco">${TOWERS.filter(t => t.id !== "hq").map(t => `<button style="--c:${DISTRICTS[t.district].c}" data-tower="${t.id}"><b>${t.name}</b><span>${t.category}</span></button>`).join("")}</div>`;
 const ZONE = {
   overview: t => `<p class="big">${t.heading}</p>${t.about.map(a => `<p>${a}</p>`).join("")}<div class="row" style="margin-top:16px">${siteBtn(t)}</div>
     <dl class="facts">${[["The problem", t.problem], ["Our solution", t.solution], ["Built for", t.audience]].filter(x => x[1]).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
     ${t.flow ? `<h3>From idea to prototype</h3><ol class="flow">${t.flow.map(f => `<li><b>${f[0]}</b><span>${f[1]}</span></li>`).join("")}</ol>` : ""}
-    ${t.founder ? `${founder()}<h3>Leadership and engineering team</h3>${people()}<h3>Company timeline</h3>${years()}` : ""}${t.contact ? contacts() : ""}`,
+    ${t.founder ? `${founder()}<h3>Leadership and engineering team</h3>${people()}<h3>Our journey</h3>${years()}` : ""}${t.timeline ? `<h3>The journey so far</h3>${years()}` : ""}${t.contact || t.timeline ? contacts() : ""}`,
   demo: t => t.ecosystem ? `<p class="obj">Choose a product centre to go straight there.</p>${ecosystem()}` : `<div class="tabs" role="group" aria-label="Demonstrations">${t.demos.map(d => `<button data-demo="${d}">${DEMOS[d].t}</button>`).join("")}</div><div id="demoHost"></div>`,
-  tech: t => `<div>${caps(t.tech)}</div>${t.honest ? `<h3>What kind of result you are seeing</h3>${caps(t.honest)}` : ""}`,
-  apps: t => t.apps.map(([a, b], i) => `<details${i ? "" : " open"}><summary>${a}</summary><p>${b}</p></details>`).join(""),
+  tech: t => `<div class="num">${caps(t.tech)}</div>${t.honest ? `<h3>What kind of result you are seeing</h3>${caps(t.honest)}` : ""}`,
+  apps: t => `<div class="num">${t.apps.map(([a, b], i) => `<details${i ? "" : " open"}><summary>${a}</summary><p>${b}</p></details>`).join("")}</div>`,
   cases: t => `${t.cases ? caps(t.cases) : ""}<p class="big"${t.cases ? ' style="margin-top:20px"' : ""}>${t.proposed ? "Results are published here once a project has experimental evidence." : "Case studies appear here once the customer has approved them."}</p><p>Ask us for references that match your sector.</p><div class="row" style="margin-top:16px"><button class="btn" data-zone="desk">Request references</button></div>`,
   desk: t => `${t.desk.points.length ? `<ul class="ticks">${t.desk.points.map(p => `<li>${p}</li>`).join("")}</ul>` : contacts()}${t.desk.register ? `<div class="row" style="margin-top:14px"><a class="btn ghost" href="https://${t.desk.register}" target="_blank" rel="noopener">Register on the QRinGet site</a></div>` : ""}${form("z", t.desk.type, t.product ? t.name : "")}`
 };
@@ -38,7 +59,7 @@ function stopDemo() { running?.stop(); running = null; }
 function runDemo(id, host) { stopDemo(); const d = DEMOS[id]; host.innerHTML = `${d.tag ? `<span class="pill">${d.tag}</span>` : ""}<div></div>`; const el = host.lastElementChild; running = d.mount ? d.mount(el) : lab(el, d, id); track("demo_open", { demo: d.code }); }
 function openZone(i, z, focus = true) {
   const t = TOWERS[i], wide = z === "demo"; stopDemo(); open = { i, z };
-  $("#zoneOf").textContent = t.name; $("#zoneT").textContent = zoneTitle(t, z); $("#zoneB").innerHTML = ZONE[z](t); $("#zoneB").scrollTop = 0;
+  $("#zoneOf").textContent = t.name; $("#zoneT").textContent = zoneTitle(t, z); $("#zoneB").innerHTML = ZONE[z](t); roads($("#zoneB")); $("#zoneB").scrollTop = 0;
   panel.hidden = false; panel.classList.toggle("wide", wide || z === "desk" && view() === "pitch"); document.body.classList.add("zoned");
   if (wide && t.demos.length) pickDemo(t.demos[0]);
   if (z === "desk") fill("z");
@@ -57,7 +78,7 @@ function setView(v, keep) {
   document.body.dataset.view = v; $$("[data-view-to]").forEach(b => b.classList.toggle("on", b.dataset.viewTo === v)); $("#modeSel").value = v;
   if (v === "home") eng()?.whole("iso"); if (v === "city" && !keep) { eng()?.reset(); eng()?.whole("iso"); }
   if (v === "demos") demoCentre(); if (v === "classic") classic();
-  hash(v === "home" ? "" : v); track("mode", { mode: v });
+  hash(v === "home" ? "" : v === "classic" ? "about" : v); track("mode", { mode: v });
 }
 const hash = h => { try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch {} };
 document.addEventListener("click", e => {
@@ -72,7 +93,7 @@ $("#modeSel").onchange = e => setView(e.target.value);
 /* go straight inside a tower, from anywhere, without driving */
 function goTower(i, z) {
   if (view() !== "city") setView("city", true); if (no3d || !eng()) return openZone(i, z || "overview");
-  if (!z && innerWidth < 760) z = "overview"; closeZone(); eng().enter(i); hash(TOWERS[i].id); if (z) setTimeout(() => openZone(i, z), calm ? 0 : 520);
+  if (!z && innerWidth < 760) z = "overview"; closeZone(); eng().enter(i); hash(TOWERS[i].id); if (z) openZone(i, z);
 }
 function goStop(i) { closeZone(); if (!eng() || eng().busy) return; if (cs.mode === "room" || !ride) eng().jump(i); else eng().drive(i); }
 
@@ -81,7 +102,7 @@ const ol = $("#route ol"); ol.innerHTML = TOWERS.map(t => `<li><button>${t.nav}<
 const navs = $$("#route button"); navs.forEach((b, i) => b.onclick = () => goStop(i));
 function bar() {
   const el = $("#bar"), inRoom = cs.mode === "room"; el.hidden = !inRoom; $("#route").hidden = inRoom; if (!inRoom) return; const t = TOWERS[cs.at];
-  el.innerHTML = `<div><button class="back" data-b="back">Back to City</button>${ZONES.map(([z, n]) => `<button data-zone="${z}"${open?.z === z ? ' class="on" aria-current="true"' : ""}>${z === "desk" ? t.product ? "Book Demo" : "Business Desk" : n}</button>`).join("")}${t.url ? `<button data-site="${t.url}">Website</button>` : ""}<button data-b="map">City Map</button></div>`;
+  el.innerHTML = `<div><button class="back" data-b="back">Back to City</button>${ZONES.map(([z, n], i) => `<button data-zone="${z}"${open?.z === z ? ' class="on" aria-current="true"' : ""}><i>${i + 1}</i>${z === "desk" ? t.product ? "Book Demo" : "Business Desk" : n}</button>`).join("")}${t.url ? `<button data-site="${t.url}">Website</button>` : ""}<button data-b="map">City Map</button></div>`;
   const on = el.querySelector(".on"); if (on) el.scrollLeft = on.offsetLeft - el.clientWidth / 2 + on.offsetWidth / 2;
 }
 $("#bar").onclick = e => { const b = e.target.closest("[data-b]"); if (!b) return; b.dataset.b === "map" ? showMap() : (closeZone(), eng()?.leave(), hash("city")); };
@@ -93,10 +114,10 @@ window.UI = {
     cs = s; document.body.dataset.mode = s.mode; const all = s.mode === "all", t = TOWERS[s.at];
     navs.forEach((b, i) => { b.className = all ? "" : i < s.at ? "done" : i === s.at ? "on" : ""; !all && i === s.at ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"); });
     if (s.mode === "road") { const b = navs[s.at], r = $("#route"); r.scrollLeft = b.offsetLeft - r.clientWidth / 2 + b.offsetWidth / 2; }
-    $("#stop").hidden = s.mode !== "road"; $("#stop h2").textContent = t.name; $("#stop p").textContent = t.category; $("#goNext").textContent = s.at === TOWERS.length - 1 ? "Whole city" : "Next stop";
-    if (s.mode !== "road") $("#skip").hidden = true; $$("[data-cv]").forEach(b => b.classList.toggle("on", b.dataset.cv === s.view)); $("#night").textContent = s.night ? "Day" : "Night"; bar();
+    $("#stop").hidden = s.mode !== "road"; $("#stop h2").textContent = t.name; $("#stop p").textContent = t.category; $("#goNext").textContent = TRIPS[s.at]?.[0] || "Whole city";
+    if (s.mode !== "road") document.body.classList.remove("moving"), $("#skip").hidden = $("#say").hidden = true; $$("[data-cv]").forEach(b => b.classList.toggle("on", b.dataset.cv === s.view)); $("#night").textContent = s.night ? "Day" : "Night"; bar();
   },
-  moving(on) { $("#stop").classList.toggle("moving", on); $("#skip").hidden = !on; },
+  moving(on, leg) { $("#stop").classList.toggle("moving", on); document.body.classList.toggle("moving", on); $("#skip").hidden = !on; const c = $("#say"), s = on && TRIPS[leg]?.[1] || ""; c.hidden = !s; if (c.textContent !== s) c.textContent = s; },
   covered: () => !!open || !!document.querySelector("dialog[open]") || !$("#picker").hidden,
   enter(i) { if (view() === "city") goTower(i); }, zone(z) { openZone(tour ? idx(TOURS[tour.a].steps[tour.k][0]) : open && no3d ? open.i : cs.at, z); }, closeZone() { if (!tour) closeZone(); },
   step(d) { if (cs.mode === "all") return goStop(d > 0 ? 0 : TOWERS.length - 1); const n = cs.at + d; if (n < 0 || n >= TOWERS.length) eng().whole("iso"); else goStop(n); }
@@ -131,14 +152,14 @@ addEventListener("keydown", e => {
   if (k === "Escape") { if (panel.classList.contains("full")) expand(false); else if (tour) $("#pExit").click(); else if (open) closeZone(); else if (v === "city" && cs.mode === "room") eng()?.leave(); else if (v === "city" && cs.mode === "road") eng()?.whole("iso"); else if (v !== "home") setView("home"); }
   else if (d && tour) show(tour.k + d); else if (d && v === "city" && cs.mode === "room") { const z = ZONES[(ZONES.findIndex(x => x[0] === open?.z) + d + (open ? 6 : d < 0 ? 7 : 6)) % 6][0]; openZone(cs.at, z, false); }
   else if (d && v === "city") UI.step(d); else if (k === " " && !e.target.closest("button,a") && (open?.z === "demo" || tour || v === "demos")) v === "demos" ? running?.toggle() : playDemo();
-  else if (k === "f") full(); else if (k === "m") showMap(); else if (k === "/") showSearch(); else if (k === "h") { if (tour) { const i = TOURS[tour.a].steps.findIndex(s => s[0] === "hq"); i >= 0 ? show(i) : eng()?.show(0, 0); } else goTower(0); } else if (k === "r") eng()?.reset(); else used = false;
+  else if (k === "f") full(); else if (k === "m") showMap(); else if (k === "/") showSearch(); else if (k === "h") { if (tour) { const i = TOURS[tour.a].steps.findIndex(s => s[0] === "hq"); i >= 0 ? show(i) : eng()?.show(idx("hq"), 0); } else goTower(idx("hq")); } else if (k === "r") eng()?.reset(); else used = false;
   if (used) e.preventDefault();
 });
 
 /* ---------- map and search ---------- */
 function showMap() {
   const m = eng()?.map; $("#mapS").style.display = m ? "" : "none";
-  if (m) $("#mapS").innerHTML = `<rect x="-82" y="-84" width="164" height="152" rx="8" fill="#e6eee0"/><polyline points="${m.road.map(p => p.join()).join(" ")}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><polyline points="${m.road.map(p => p.join()).join(" ")}" fill="none" stroke="#f58e37" stroke-width="1.6"/>` + TOWERS.map((t, i) => { const [x, z] = m.at[i], here = cs.mode !== "all" && i === cs.at; return `<g tabindex="0" role="button" aria-label="Go to ${t.name}" data-tower="${t.id}"><rect x="${x - 9}" y="${z - 7}" width="18" height="12" rx="2.5" fill="${DISTRICTS[t.district].c}"/><text x="${x}" y="${t.id === "research" ? z + 11.5 : z - 9.5}">${t.name}</text>${here ? `<circle cx="${x}" cy="${z - 1}" r="3.600" fill="#fff" stroke="#0e1a2e" stroke-width="1.600"/>` : ""}</g>`; }).join("");
+  if (m) $("#mapS").innerHTML = `<rect x="-82" y="-84" width="164" height="152" rx="8" fill="#e6eee0"/><polyline points="${m.road.map(p => p.join()).join(" ")}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><polyline points="${m.road.map(p => p.join()).join(" ")}" fill="none" stroke="#f58e37" stroke-width="1.6"/>` + TOWERS.map((t, i) => { const [x, z] = m.at[i], here = cs.mode !== "all" && i === cs.at; return `<g tabindex="0" role="button" aria-label="Go to ${t.name}" data-tower="${t.id}"><rect x="${x - 8}" y="${z - 7}" width="16" height="12" rx="2.5" fill="${DISTRICTS[t.district].c}"/><text x="${x}" y="${["campus", "contact"].includes(t.id) ? z + 11.5 : z - 9.5}">${t.name}</text>${here ? `<circle cx="${x}" cy="${z - 1}" r="3.600" fill="#fff" stroke="#0e1a2e" stroke-width="1.600"/>` : ""}</g>`; }).join("");
   $("#mapL").innerHTML = TOWERS.map((t, i) => `<li><button data-tower="${t.id}"${cs.mode !== "all" && i === cs.at ? ' class="here"' : ""}><i style="background:${DISTRICTS[t.district].c}"></i>${t.name}</button></li>`).join("");
   $("#oRide").checked = ride; $("#oCalm").checked = calm; $("#map").showModal();
 }
@@ -155,7 +176,7 @@ $$("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d)
 /* ---------- product websites inside the portfolio ---------- */
 const LIVE = CONFIG.liveHosts.test(location.hostname);
 function openSite(url, live = LIVE) {
-  const t = TOWERS.find(x => x.url === url) || TOWERS[0], v = $("#siteView"), shot = t.id === "hq" ? "keplabs-page.jpg" : t.page;
+  const t = TOWERS.find(x => x.url === url) || byId("hq"), v = $("#siteView"), shot = t.id === "hq" ? "keplabs-page.jpg" : t.page;
   $("#siteName").textContent = t.id === "hq" ? "KEP Labs" : t.name; $("#siteUrl").textContent = url; $("#siteTab").href = "https://" + url;
   v.innerHTML = live ? `<iframe src="https://${url}" title="${t.name} website" allow="fullscreen; clipboard-write"></iframe>` : shot ? `<img src="${shot}" alt="Preview of the ${t.name} website">` : `<div class="plain"><h2>${t.name}</h2><p>${t.about[0]}</p><p>A preview is not available here. Open the website in a new tab, or try the demo in this portfolio.</p><div class="row"><a class="btn" href="https://${url}" target="_blank" rel="noopener">Open in a new tab</a>${t.demos.length ? `<button class="btn ghost" data-close data-go="${t.demos[0]}">Try the demo</button>` : ""}</div></div>`;
   v.querySelector("[data-go]")?.addEventListener("click", e => { setView("demos"); demoRun(e.target.dataset.go); });
@@ -197,21 +218,21 @@ document.addEventListener("submit", async e => {
   f.hidden = true; f.after(box); box.querySelector("h3").focus(); box.querySelector("[data-edit]").onclick = () => { box.remove(); f.hidden = false; };
 });
 
-/* ---------- classic portfolio ---------- */
+/* ---------- about us ---------- */
 function classic() {
-  const hq = TOWERS[0];
+  const hq = byId("hq"), last = byId("contact");
   $("#classic").innerHTML = `<div class="wrap hero"><h1>${hq.heading}</h1><p class="tagline">${CONFIG.tagline} ${CONFIG.corporate}</p>${hq.about.map(a => `<p>${a}</p>`).join("")}</div>
   <div class="wrap"><div class="cols"><div>${founder()}</div><div><h2>Team</h2><br>${people()}</div></div></div>
-  <div class="wrap tw"><h2>Company timeline</h2><div class="cols">${JOURNEY.map(j => `<div><p class="cat" style="margin:0;font-size:24px">${j[0]}</p><h3>${j[1]}</h3><p>${j[2]}</p></div>`).join("")}</div></div>
-  ${TOWERS.slice(1, -1).map(t => `<div class="wrap tw" id="c-${t.id}"><h2>${t.name}</h2><p class="cat">${t.category}</p><div class="cols"><div><p class="h">${t.heading}</p><p>${t.about.join(" ")}</p><div class="row">${siteBtn(t)}${t.demos.length ? `<button class="btn ghost" data-try="${t.demos[0]}">Try a demo</button>` : ""}</div>${t.img ? `<br><img class="shot" src="${t.img}" alt="The ${t.name} website" loading="lazy">` : ""}</div><div><h3>${t.techTitle || "Technology"}</h3>${caps(t.tech)}</div><div><h3>Applications</h3><dl class="facts" style="margin:0">${t.apps.map(a => `<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join("")}</dl></div></div></div>`).join("")}
-  <div class="wrap talk"><h2>${TOWERS[TOWERS.length - 1].heading}</h2><div class="cols"><div>${contacts()}</div><div style="grid-column:span 1">${form("c")}</div></div></div>`;
-  fill("c"); $("#classic").scrollTop = 0;
+  <div class="wrap tw"><h2>Our journey</h2>${years()}</div>
+  ${TOWERS.filter(t => t !== hq && t !== last).map(t => `<div class="wrap tw" id="c-${t.id}"><h2>${t.name}</h2><p class="cat">${t.category}</p><div class="cols"><div><p class="h">${t.heading}</p><p>${t.about.join(" ")}</p><div class="row">${siteBtn(t)}${t.demos.length ? `<button class="btn ghost" data-try="${t.demos[0]}">Try a demo</button>` : ""}</div>${t.img ? `<br><img class="shot" src="${t.img}" alt="The ${t.name} website" loading="lazy">` : ""}</div><div><h3>${t.techTitle || "Technology"}</h3>${caps(t.tech)}</div><div><h3>Applications</h3><dl class="facts" style="margin:0">${t.apps.map(a => `<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join("")}</dl></div></div></div>`).join("")}
+  <div class="wrap talk"><h2>${last.heading}</h2><div class="cols"><div>${contacts()}</div><div style="grid-column:span 1">${form("c")}</div></div></div>`;
+  fill("c"); $("#classic").scrollTop = 0; roads($("#classic"));
 }
 
 /* ---------- addresses such as #kls, #pitch or #demos ---------- */
-function route() { const h = location.hash.slice(1).replace("spandraya", "spandrya"); if (["pitch", "city", "demos", "classic"].includes(h)) { if (view() !== h) setView(h); } else if (idx(h) >= 0) goTower(idx(h)); }
+function route() { const h = location.hash.slice(1).replace("spandraya", "spandrya").replace("about", "classic"); if (["pitch", "city", "demos", "classic"].includes(h)) { if (view() !== h) setView(h); } else if (idx(h) >= 0) goTower(idx(h)); }
 addEventListener("hashchange", route);
 { const start = d => { if (d?.draft) draft = d.draft; }; const hot = window.claude?.hot; hot?.snapshot?.(() => ({ draft })); hot?.ready ? hot.ready(start) : start(hot?.data); }
-{ const h = location.hash.slice(1); if (["pitch", "demos", "classic"].includes(h)) setView(h); }
+{ const h = location.hash.slice(1).replace("about", "classic"); if (["pitch", "demos", "classic"].includes(h)) setView(h); }
 /* offline copy for presentations, on the hosted site only */
 if (LIVE && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

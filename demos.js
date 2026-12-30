@@ -41,14 +41,20 @@ const DEG = Math.PI / 180, fx = (x, n = 2) => (Math.abs(x) < .5 * 10 ** -n ? 0 :
 const INK = "#0e1a2e", BLUE = "#1f6feb", OR = "#e0700f", GREY = "#8893a7", PALE = "#dfe5ee";
 
 /* ---- the standard experiment interface: objective, controls, picture, readings, model, limits, reset ---- */
+/* two-tone alarm made in the browser. It sounds only while an alarm is on and the demo is open */
+const ALARM = { on: false, mute: false,
+  set(on) { on = on && !this.mute && !document.hidden; if (on === this.on) return; this.on = on;
+    if (on && !this.ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const ac = this.ac = new A(), o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(), f = ac.createBiquadFilter(); this.g = ac.createGain(); this.g.gain.value = 0; o.type = l.type = "square"; o.frequency.value = 800; l.frequency.value = 1.6; lg.gain.value = 170; f.type = "lowpass"; f.frequency.value = 2200; l.connect(lg).connect(o.frequency); o.connect(f).connect(this.g).connect(ac.destination); o.start(); l.start(); }
+    if (!this.ac) return; if (on) this.ac.resume?.(); this.g.gain.setTargetAtTime(on ? .09 : 0, this.ac.currentTime, .02); } };
+document.addEventListener("visibilitychange", () => { if (document.hidden) ALARM.set(false); });
 function lab(el, d, id) {
-  const st = {}, vars = {}; let run = true, raf = 0, last = 0, dead = false;
+  const st = {}, vars = {}; let run = true, raf = 0, last = 0, dead = false, paused = false;
   const reset = () => { (d.controls || []).forEach(c => st[c.k] = c.v); d.init?.(st, vars); };
   reset();
   const ctl = c => c.type === "select" ? `<label for="c-${id}-${c.k}">${c.label}</label><select id="c-${id}-${c.k}" data-k="${c.k}">${c.options.map(o => `<option${o === c.v ? " selected" : ""}>${o}</option>`).join("")}</select>`
     : c.type === "code" ? `<label for="c-${id}-${c.k}">${c.label}</label><textarea id="c-${id}-${c.k}" data-k="${c.k}" rows="6" spellcheck="false"></textarea>`
     : `<label for="c-${id}-${c.k}">${c.label}<output></output></label><input type="range" id="c-${id}-${c.k}" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}">`;
-  el.innerHTML = `<p class="obj">${d.objective}</p><div class="lab"><div class="pic"><canvas role="img" aria-label="${d.alt || d.t}"></canvas></div><div class="ctl">${(d.controls || []).map(ctl).join("")}<div class="row">${(d.buttons || []).map((b, i) => `<button type="button" class="btn sm" data-b="${i}">${b[0]}</button>`).join("")}${d.step ? `<button type="button" class="btn sm ghost" data-play>Pause</button>` : ""}<button type="button" class="btn sm ghost" data-reset>Reset</button></div><p class="err" role="alert"></p></div></div>
+  el.innerHTML = `<p class="obj">${d.objective}</p><div class="lab"><div class="pic"><canvas role="img" aria-label="${d.alt || d.t}"></canvas></div><div class="ctl">${(d.controls || []).map(ctl).join("")}<div class="row">${(d.buttons || []).map((b, i) => `<button type="button" class="btn sm" data-b="${i}">${b[0]}</button>`).join("")}${d.step ? `<button type="button" class="btn sm ghost" data-play>Pause</button>` : ""}${d.alarm ? `<button type="button" class="btn sm ghost" data-sound>${ALARM.mute ? "Sound off" : "Sound on"}</button>` : ""}<button type="button" class="btn sm ghost" data-reset>Reset</button></div><p class="err" role="alert"></p></div></div>
   <dl class="read" aria-live="off"></dl><div class="model"><div><h4>Model</h4><p>${d.model}</p></div><div><h4>Method</h4><p>${d.method}</p></div><div><h4>Limits</h4><p>${d.limits}</p></div></div>`;
   const cv = el.querySelector("canvas"), g = cv.getContext("2d"), rd = el.querySelector(".read"), err = el.querySelector(".err");
   const sync = () => el.querySelectorAll("[data-k]").forEach(i => { const c = d.controls.find(c => c.k === i.dataset.k); i.value = st[c.k]; const o = i.previousElementSibling?.querySelector("output"); if (o) o.textContent = st[c.k] + (c.unit ? " " + c.unit : ""); });
@@ -57,16 +63,18 @@ function lab(el, d, id) {
     if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
     g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.font = "500 14px Outfit,sans-serif"; g.lineJoin = g.lineCap = "round"; g.textAlign = "left"; g.textBaseline = "alphabetic";
     d.draw(g, w, h, st, vars); rd.innerHTML = d.read(st, vars).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
+    if (d.alarm) ALARM.set(!dead && !paused && !!d.alarm(st, vars));
   };
   const tick = ms => { if (dead) return; const dt = Math.min(.05, (ms - last) / 1000 || 0); last = ms; if (run && d.step) { d.step(st, vars, dt); paint(); } raf = requestAnimationFrame(tick); };
   el.oninput = e => { const k = e.target.dataset.k; if (!k) return; const c = d.controls.find(c => c.k === k); st[k] = c.type ? e.target.value : +e.target.value; err.textContent = ""; try { d.change?.(st, vars, k); } catch (x) { err.textContent = x.message; } if (!c.type) sync(); paint(); };
   el.onclick = e => { const b = e.target.closest("button"); if (!b) return; err.textContent = "";
     if (b.dataset.b) { try { d.buttons[b.dataset.b][1](st, vars); } catch (x) { err.textContent = x.message; } sync(); paint(); }
-    else if ("play" in b.dataset) { run = !run; b.textContent = run ? "Pause" : "Play"; }
+    else if ("play" in b.dataset) { run = !run; paused = !run; b.textContent = run ? "Pause" : "Play"; paint(); }
+    else if ("sound" in b.dataset) { ALARM.mute = !ALARM.mute; b.textContent = ALARM.mute ? "Sound off" : "Sound on"; paint(); }
     else if ("reset" in b.dataset) { reset(); sync(); paint(); } };
   sync(); paint(); const ro = new ResizeObserver(paint); ro.observe(cv);
   if (d.step) { if (calm) { run = false; const p = el.querySelector("[data-play]"); if (p) p.textContent = "Play"; } raf = requestAnimationFrame(tick); }
-  return { toggle: () => el.querySelector("[data-play]")?.click(), stop() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); el.oninput = el.onclick = null; } };
+  return { toggle: () => el.querySelector("[data-play]")?.click(), stop() { dead = true; if (d.alarm) ALARM.set(false); cancelAnimationFrame(raf); ro.disconnect(); el.oninput = el.onclick = null; } };
 }
 
 /* drawing helpers */
@@ -110,7 +118,8 @@ const DEMOS = {
       txt(g, over ? "Too much current: the LED would burn out" : i < 1 ? "Too little current to light the LED" : "LED is lit", W / 2, H * .55, over ? "#b42318" : INK, "center", "600 17px Outfit,sans-serif");
     }, step() {}, read(s) { const i = this.calc(s); return [["Current", fx(i, 1) + " mA"], ["Resistor voltage", fx(i * s.R / 1000) + " V"], ["Resistor power", fx(i * i * s.R / 1000, 0) + " mW"], ["Safe range", "5 to 20 mA"]]; },
     model: "I = (V − 2.0 V) ÷ R, with a fixed LED forward voltage of 2.0 V.", method: "Direct solution of one series loop.", limits: "Real LEDs have a curved response and vary with colour and temperature. The 30 mA limit is a typical rating." },
-  controller: { code: "KLS-D02", t: "Embedded controller", objective: "Edit the control rules, then change the sensors and watch the outputs respond.",
+  controller: { code: "KLS-D02", t: "Embedded controller", objective: "Edit the control rules, then change the sensors. Go above 45 °C and the alarm sounds.",
+    alarm: (s, v) => SIM.runRules(v.rules, s).alarm, buttons: [["Trigger alarm", s => { s.temp = 55; }]],
     controls: [{ k: "src", type: "code", label: "Controller program", v: "if temp > 30: fan on\nif temp > 45: alarm on\nif light < 40: lamp on" }, { k: "temp", label: "Temperature sensor", min: 0, max: 60, step: 1, v: 33, unit: "°C" }, { k: "light", label: "Light sensor", min: 0, max: 100, step: 1, v: 25, unit: "%" }],
     init(s, v) { v.rules = SIM.rules(s.src); v.a = 0; }, change(s, v, k) { if (k === "src") v.rules = SIM.rules(s.src); },
     step(s, v, dt) { if (SIM.runRules(v.rules, s).fan) v.a += dt * 9; },
@@ -121,7 +130,8 @@ const DEMOS = {
         txt(g, `${n} ${on ? "on" : "off"}`, x, y + r + 28, "#fff", "center", "600 16px Outfit,sans-serif"); }); },
     read(s, v) { const o = SIM.runRules(v.rules, s); return [["Rules running", v.rules.length], ["Fan", o.fan ? "On" : "Off"], ["Lamp", o.lamp ? "On" : "Off"], ["Alarm", o.alarm ? "On" : "Off"]]; },
     model: "Rules run top to bottom on every sensor reading: if temp or light (&gt;, &lt;, &gt;=, &lt;=) number: fan, lamp or alarm, on or off.", method: "The program is parsed and executed in your browser.", limits: "A simplified rule language. KLS Studio itself uses C++ and block programming." },
-  iot: { code: "KLS-D03", t: "IoT monitoring", objective: "Change the simulated sensor and see when the dashboard raises an alert.",
+  iot: { code: "KLS-D03", t: "IoT monitoring", objective: "Change the simulated sensor. When it passes the limit, the dashboard raises an alert and the alarm sounds.",
+    alarm: (s, v) => v.h[79] > s.lim,
     controls: [{ k: "T", label: "Room temperature", min: 10, max: 50, step: .5, v: 27, unit: "°C" }, { k: "lim", label: "Alert above", min: 15, max: 45, step: 1, v: 35, unit: "°C" }, { k: "n", label: "Sensor noise", min: 0, max: 2, step: .1, v: .4, unit: "°C" }],
     init(s, v) { v.x = s.T; v.h = Array(80).fill(s.T); v.c = 0; }, step(s, v, dt) { v.x += (s.T - v.x) * dt / 1.5; v.c += dt; if (v.c > .15) { v.c = 0; v.h.push(v.x + (Math.random() + Math.random() - 1) * s.n); v.h.shift(); } },
     draw(g, W, H, s, v) { plot(g, 40, 24, W - 60, H - 60, [{ d: v.h, c: v.h[79] > s.lim ? "#d92d20" : BLUE }], { range: [5, 55], mark: s.lim, label: "Temperature, °C", xl: "last 12 seconds" }); txt(g, v.h[79] > s.lim ? "Alert: above the limit" : "Normal", W - 20, 36, v.h[79] > s.lim ? "#b42318" : "#0b6b43", "right", "600 17px Outfit,sans-serif"); },
