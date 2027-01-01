@@ -1,5 +1,5 @@
 /* Offline copy for presentations: always tries the network first and falls back to the last copy seen. */
-const NAME = "kep-city-2.6", CORE = ["./", "index.html", "style.css", "config.js", "demos.js", "app.js", "city.js", "logo.png", "rakesh.jpg", "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"];
+const NAME = "kep-city-4.0", CORE = ["./", "index.html", "style.css", "config.js", "demos.js", "app.js", "campus.js", "city.js", "logo.png", "rakesh.jpg", "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"];
 addEventListener("install", e => e.waitUntil(caches.open(NAME).then(c => Promise.allSettled(CORE.map(u => c.add(u)))).then(() => skipWaiting())));
 addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith("kep-city-") && n !== NAME).map(n => caches.delete(n)))).then(() => clients.claim())));
 addEventListener("fetch", e => {
