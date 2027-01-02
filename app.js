@@ -138,6 +138,7 @@ window.UI = {
     if (s.mode !== "road") document.body.classList.remove("moving"), $("#skip").hidden = $("#say").hidden = true; $$("[data-cv]").forEach(b => b.classList.toggle("on", b.dataset.cv === s.view)); bar();
   },
   moving(on, leg) { $("#stop").classList.toggle("moving", on); document.body.classList.toggle("moving", on); $("#skip").hidden = !on; const c = $("#say"), s = on && TRIPS[leg]?.[1] || ""; c.hidden = !s; if (c.textContent !== s) c.textContent = s; },
+  hud(on, h, v, name, u) { const e = $("#hud"); if (e.hidden === on) { e.hidden = !on; document.body.classList.toggle("flying", on); } if (!on) return; $("#hudH").textContent = Math.round(h) + " m"; $("#hudV").textContent = Math.round(v) + " km/h"; $("#hudN").textContent = name; e.querySelector("u").style.width = u * 100 + "%"; },
   covered: () => !!open || !!document.querySelector("dialog[open]") || !$("#picker").hidden,
   enter(i) { if (view() === "city") goTower(i); }, gate() { if (view() === "city") setView("contact"); }, zone(z) { openZone(tour ? idx(TOURS[tour.a][tour.k][0]) : open && no3d ? open.i : cs.at, z); }, closeZone() { if (!tour) closeZone(); },
   step(d) { if (cs.mode === "all") return goStop(d > 0 ? 0 : TOWERS.length - 1); const n = cs.at + d; if (n < 0 || n >= TOWERS.length) eng().whole("iso"); else goStop(n); }
@@ -147,6 +148,7 @@ $("#resetCam").onclick = () => eng()?.reset();
 const MODES = [["Corporate Pitch", "pitch", "Company vision, capabilities, products and partnerships"], ["Explore City", "city", "Interactive 3D technology districts and building interiors"], ["Technical Experience", "demos", "Working product demonstrations and engineering workflows"], ["Research & Innovation", "rnd", "Research initiatives, experimental evidence and collaboration"], ["Academic Partnerships", "academics", "Virtual laboratories, CoEs, training and institutional licensing"], ["Vision 2030", "vision2030", "Future technologies, industrial development and company roadmap"]];
 $("#ways").innerHTML = MODES.map(m => `<button data-view-to="${m[1]}"><b>${m[0]}</b><span>${m[2]}</span></button>`).join("");
 $("#menuB").innerHTML = `<div><h3>Experience modes</h3>${MODES.map(m => `<button data-view-to="${m[1]}">${m[0]}</button>`).join("")}</div><div><h3>Company</h3><button data-view-to="classic">Our Company</button><button data-view-to="ecosystem">Technology Ecosystem</button><button data-view-to="industries">Industries</button><button data-view-to="contact">Contact</button></div>` + Object.entries(DISTRICTS).filter(([, d]) => d.no).reduce((a, [k, d], i) => { a[i % 2] += `<h3>${d.no}</h3>${TOWERS.filter(t => t.district === k).map(t => `<button data-tower="${t.id}">${t.name}</button>`).join("")}`; return a; }, ["", ""]).map(x => `<div>${x}</div>`).join("");
+$("#rainB").onclick = e => { const on = !!eng()?.toggleRain(); e.target.classList.toggle("on", on); e.target.setAttribute("aria-pressed", on); };
 $("#openMenu").onclick = () => $("#menu").showModal();
 $("#mSearch").onclick = () => { $("#menu").close(); showSearch(); }; $("#mMap").onclick = () => { $("#menu").close(); showMap(); };
 

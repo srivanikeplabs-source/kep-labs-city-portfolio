@@ -271,8 +271,19 @@
   /* the KEP robot greets visitors on the plaza in front of KEP HQ */
   const greeter = G(city, -7, .5, 7.5); { const run = humanoid(greeter, "#f58e37", text("KEP", "#0e1a2e", "#ffc06f")); greeter.scale.setScalar(1.35); greeter.rotation.y = .3; shadow(greeter, 1.1); spin.push(t => run(0, t, false, 1)); }
   /* evening light: travellers and models glow a little so that they stay readable */
-  { const made = new Map(), lift = o => { if (!o.isMesh || !o.material.isMeshLambertMaterial || o.material.transparent) return; if (!made.has(o.material)) { const m = o.material.clone(); if (m.emissive.getHex() === 0) { m.emissive.copy(m.color); m.emissiveIntensity = .3; } made.set(o.material, m); } o.material = made.get(o.material); }; city.traverse(lift); }
-  trips.forEach(q => q.g.traverse(o => o.castShadow = false)); trips[0].go(0, 0, 1, 1);
+  { const made = new Map(), lift = o => { if (!o.isMesh || !o.material.isMeshLambertMaterial || o.material.transparent) return; if (!made.has(o.material)) { const q = o.material, dull = q.emissive.getHex() === 0, m = new THREE.MeshStandardMaterial({ color: q.color, map: q.map, side: q.side, roughness: .38, metalness: .22, envMapIntensity: 1.1, emissive: dull ? q.color : q.emissive, emissiveIntensity: dull ? .24 : q.emissiveIntensity }); if (dull && q.map) m.emissiveMap = q.map; made.set(q, m); } o.material = made.get(o.material); }; city.traverse(lift); }
+  trips.forEach(q => q.g.traverse(o => o.castShadow = false));
+  /* ---------- the drone: one continuous flight over the lake, between the buildings and round KEP HQ ---------- */
+  const PATH = [[88, 4.2, 73], [68, 3.4, 72], [44, 5.4, 72], [14, 7.5, 66], [-10, 6, 60], [-17, 9, 46], [-21, 10, 27], [-45, 9.5, 20], [-78, 12, 19], [-90, 17, 0], [-88, 20, -20], [-68, 15, -32], [-44, 11, -33], [-18, 11, -38], [4, 14, -48], [27, 14, -60], [28, 20, -88], [44, 32, -101], [72, 33, -102], [104, 27, -82], [108, 18, -52], [92, 13, -32], [60, 12, -31.5], [33, 12, -29], [28, 13, -12], [26, 15, 8], [10, 19, 20], [-12, 23, 14], [-25, 28, -8], [-14, 33, -34], [12, 36, -38], [27, 35, -14], [24, 31, 14], [2, 26, 27], [-34, 21, 25], [-80, 20, 52], [-90, 20, 82], [-62, 17, 122], [-22, 15, 104], [6, 13, 110], [22, 14, 134], [46, 13, 143], [62, 14, 127], [66, 12.5, 106], [75, 8.5, 91]];
+  const fly = new THREE.CatmullRomCurve3(PATH.map(p => V(...p)), true, "centripetal"); fly.arcLengthDivisions = 1400; const flyL = fly.getLength();
+  const drone = G(city), rotors = []; { const d = "#dfe4ea", k = "#1a2230"; drone.scale.setScalar(.62); const b = G(drone); B(b, 1, .34, 1.7, d, 0, -.1); B(b, .7, .16, 1.1, k, 0, .24, -.05); S(b, .2, k, 0, -.14, .86, 2); S(b, .09, L("#8fd0ff"), 0, -.14, 1.02, 1); B(b, 1.02, .07, .5, "#f58e37", 0, .06, -.4);
+    for (const [x, z] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const a = B(b, 1.5, .12, .16, d, x * .85, .06, z * .78); a.rotation.y = -x * z * .6; C(b, .13, .13, .34, k, x * 1.45, .02, z * 1.18, 10); const r = G(b, x * 1.45, .4, z * 1.18); B(r, 1.9, .02, .1, k); const q = C(r, .96, .96, .01, glass("#c9d6e6", .13), 0, 0, 0, 24); q.castShadow = false; rotors.push(r); S(b, .09, L(z > 0 ? "#ff3b2a" : "#3dff8a"), x * 1.45, -.1, z * 1.18, 1); B(b, .07, .4, .07, k, x * .9, -.42, z * .7); }
+    drone.body = b; drone.traverse(o => o.castShadow = false); }
+  let du = 0, dv = 0, droneShower = false, rainOn = false, hudAt = 0; const dA = V(0, 0, 0), dB = V(0, 0, 0), dC = V(0, 0, 0);
+  function pilot(dt, time) { /* slows in turns, speeds up on the straights */
+    fly.getPointAt(du, dA); fly.getTangentAt(du, dB); fly.getTangentAt((du + 9 / flyL) % 1, dC); const bend = dB.angleTo(dC), want = 21 - Math.min(10, bend * 17); dv += (want - dv) * Math.min(1, dt * 1.2); du = (du + dv * dt / flyL) % 1;
+    const turn = Math.atan2(dB.x * dC.z - dB.z * dC.x, dB.x * dC.x + dB.z * dC.z); drone.position.copy(dA); drone.position.y += Math.sin(time * 2.1) * .06; drone.rotation.y = Math.atan2(dB.x, dB.z); drone.body.rotation.z += (turn * .9 - drone.body.rotation.z) * Math.min(1, dt * 3); drone.body.rotation.x = .06 + dv * .007; rotors.forEach((r, i) => r.rotation.y = time * (i % 2 ? 41 : -41));
+    droneShower = du > .40 && du < .72; } trips[0].go(0, 0, 1, 1);
   /* camera at each stop: where it stands and what it looks at, from the air and from the street */
   const VIEW = { hq: [[17, 47, 68], [0, 12, -8]], kls: [[-27, 33, 8], [-58, 7, -60]], qbitro: [[26, 34, -20], [45, 9, -74]], quanta: [[62, 36, -28], [85, 5, -79]], security: [[36, 25, -2], [49, 7, -46]], hardware: [[70, 29, 6], [83, 6, -48]], robotics: [[74, 41, 50], [60, 4, -1]], spandrya: [[-44, 31, 52], [-61, 6, -2]], techbench: [[-40, 23, 97], [-50, 6, 40]], qringet: [[24, 18, 84], [16, 8.5, 40]], getfilepilot: [[52, 18, 85], [60, 8.5, 40]], campus: [[-38, 32, 149], [-52, 4, 93]], vision: [[66, 27, 164], [36, 5, 108]] };
   const STREET = { hq: [5, 38, 0, -12, 13], kls: [-38, -35, -62, -66, 9], qbitro: [33, -50, 47, -76, 8], quanta: [70, -61, 88, -76, 5], security: [44, -30, 50, -46, 6], hardware: [76, -30, 84, -48, 6], robotics: [64, 20, 60, -8, 5], spandrya: [-52, 21, -62, -6, 6], techbench: [-38, 70, -54, 40, 5], qringet: [23, 70, 15, 38, 7], getfilepilot: [53, 70, 60, 38, 7], campus: [-50, 128, -52, 92, 4], vision: [50, 147, 40, 118, 5] };
@@ -318,11 +329,11 @@
   function room(i) {
     const p = TOWERS[i]; if (rooms[p.id]) return rooms[p.id];
     const ac = DISTRICTS[p.district].c, s = new THREE.Scene(), anim = [], spots = [], hit = [], dk = "#1b2739", wh = "#eef2f7";
-    s.background = new THREE.Color("#0c1626"); s.add(new THREE.HemisphereLight("#e9f1ff", "#8d95a6", 1.55));
-    const key = new THREE.DirectionalLight("#ffffff", 1.5); key.position.set(-6, 20, 12); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.normalBias = .05; key.shadow.radius = 6; Object.assign(key.shadow.camera, { left: -20, right: 20, top: 16, bottom: -14, near: 1, far: 50 }); s.add(key);
+    s.background = new THREE.Color("#0c1626"); s.add(new THREE.HemisphereLight("#e6efff", "#98a0b0", 1.02));
+    const key = new THREE.DirectionalLight("#fff4e6", 1.75); key.position.set(-6, 20, 12); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.normalBias = .05; key.shadow.radius = 6; Object.assign(key.shadow.camera, { left: -20, right: 20, top: 16, bottom: -14, near: 1, far: 50 }); s.add(key);
     /* hall: polished floor, steel frame, full-height glass, gallery and light lines */
     const fl = tex(1024, 768, (c, W, H) => { c.fillStyle = "#aeb7c3"; c.fillRect(0, 0, W, H); for (let k = 0; k < 7; k++) { const x = (k + .5) / 7 * W, q = c.createLinearGradient(x - 60, 0, x + 60, 0); q.addColorStop(0, "#ffffff00"); q.addColorStop(.5, "#ffffff77"); q.addColorStop(1, "#ffffff00"); c.fillStyle = q; c.fillRect(x - 60, 0, 120, H); } const q = c.createLinearGradient(0, 0, 0, H * .5); q.addColorStop(0, "#3f6697bb"); q.addColorStop(1, "#3f669700"); c.fillStyle = q; c.fillRect(0, 0, W, H); c.strokeStyle = "#8f9aaa"; c.lineWidth = 2; for (let k = 0; k <= 12; k++) { c.beginPath(); c.moveTo(k * W / 12, 0); c.lineTo(k * W / 12, H); c.stroke(); } for (let k = 0; k <= 9; k++) { c.beginPath(); c.moveTo(0, k * H / 9); c.lineTo(W, k * H / 9); c.stroke(); } });
-    const f0 = put(s, new THREE.PlaneGeometry(44, 40), new THREE.MeshLambertMaterial({ map: fl }), 0, 0, 7); f0.rotation.x = -Math.PI / 2; f0.castShadow = false;
+    const f0 = put(s, new THREE.PlaneGeometry(44, 40), campus.polish(new THREE.MeshStandardMaterial({ map: fl, roughness: .32, metalness: .1, envMapIntensity: .5 })), 0, 0, 7); f0.rotation.x = -Math.PI / 2; f0.castShadow = false; f0.receiveShadow = true; s.userData.floor = f0;
     const o = put(s, new THREE.PlaneGeometry(64, 22), new THREE.MeshBasicMaterial({ map: outside() }), 0, 9, -17); o.receiveShadow = false;
     for (let k = -9; k <= 9; k++) B(s, k % 3 ? .1 : .34, 13, k % 3 ? .16 : .42, k % 3 ? "#56647a" : dk, k * 2.2, 0, -12); for (const y of [0, 4.2, 8.6, 12.7]) B(s, 42, y % 4.2 ? .2 : .26, .3, dk, 0, y, -12);
     for (const x of [-19.5, 19.5]) { B(s, .3, 13, 40, wh, x, 0, 8).castShadow = false; for (let z = -8; z < 22; z += 6) B(s, .5, 13, .5, dk, x * .985, 0, z); }
@@ -336,7 +347,7 @@
     const screen = (k, w, h, x, y, z, ry, title, body) => { const g = G(s, x, y, z); g.rotation.y = ry; B(g, w + .24, h + .24, .1, "#0b1525", 0, -h / 2 - .12, -.09); B(g, w + .24, .1, .14, L(ac), 0, -h / 2 - .2, -.08); for (const u of [-w * .36, w * .36]) C(g, .05, .05, y - h / 2, "#8fa0b8", u, -y, -.1, 6);
       panel(g, w, h, tex(Math.round(w * 120), Math.round(h * 120), (c, W, H) => { const q = c.createLinearGradient(0, 0, W, H); q.addColorStop(0, "#0d2038"); q.addColorStop(1, "#122f52"); c.fillStyle = q; c.fillRect(0, 0, W, H); c.textAlign = "left"; c.textBaseline = "alphabetic"; c.fillStyle = "#8fd0ff"; c.font = "600 40px Outfit,sans-serif"; c.fillText(title, 36, 70); body(c, W, H); }), 0, 0, 0).material.transparent = false;
       area(w, h, .5, x, y, z, k, ry); spots[k] = { g, at: V(x, y + h / 2 + .25, z + .1), look: V(x, y, z), far: Math.max(w, h * 1.5) * (w < 4 ? 1.9 : 1.3), turn: ry, up: .4 }; };
-    const lines = a => (c, W, H) => { let f = 36, L; const fit = () => { c.font = `500 ${f}px Outfit,sans-serif`; L = a.map(t => { const o = [""]; t.split(" ").forEach(w => { const k = o.length - 1; c.measureText(o[k] + w).width > W - 104 && o[k] ? o.push(w + " ") : o[k] += w + " "; }); return o; }); return L.reduce((n, o) => n + o.length * f * 1.22 + f * .42, 0) < H - 130; }; while (!fit() && f > 17) f -= 1; let y = 84 + f; L.forEach(o => { c.fillStyle = ac; c.fillRect(36, y - f * .62, 12, 12); c.fillStyle = "#eaf2ff"; o.forEach(t => { c.fillText(t, 66, y); y += f * 1.22; }); y += f * .42; }); }, para = (t, f = 35) => (c, W, H) => { c.fillStyle = "#eaf2ff"; c.font = `500 ${f}px Outfit,sans-serif`; wrap(c, t, 36, 90 + f * 1.1, W - 72, f * 1.3, Math.floor((H - 100) / (f * 1.3))); };
+    const lines = a => (c, W, H) => { let f = 36, L; const fit = () => { c.font = `500 ${f}px Outfit,sans-serif`; L = a.map(t => { const o = [""]; t.split(" ").forEach(w => { const k = o.length - 1; c.measureText(o[k] + w).width > W - 104 && o[k] ? o.push(w + " ") : o[k] += w + " "; }); return o; }); return L.reduce((n, o) => n + o.length * f * 1.22 + f * .42, 0) < H - 155; }; while (!fit() && f > 17) f -= 1; let y = 84 + f; L.forEach(o => { c.fillStyle = ac; c.fillRect(36, y - f * .62, 12, 12); c.fillStyle = "#eaf2ff"; o.forEach(t => { c.fillText(t, 66, y); y += f * 1.22; }); y += f * .42; }); }, para = (t, f = 35) => (c, W, H) => { c.fillStyle = "#eaf2ff"; c.font = `500 ${f}px Outfit,sans-serif`; wrap(c, t, 36, 90 + f * 1.1, W - 72, f * 1.3, Math.floor((H - 100) / (f * 1.3))); };
     const n = k => `${k + 1}. ${ZONES[k][1]}`;
     screen(0, 9.4, 4.7, 0, 6.1, -7.4, 0, p.name, (c, W, H) => { c.fillStyle = "#fff"; c.font = "700 84px Outfit,sans-serif"; const y = wrap(c, p.heading, 36, 180, W - 72, 92, 3); c.fillStyle = "#b9cbe6"; c.font = "500 38px Outfit,sans-serif"; if (y < H - 50) wrap(c, p.category, 36, y + 4, W - 72, 46, 2); });
     screen(1, 5, 3.2, -8.1, 4.9, -5.8, .3, n(1), para(p.problem)); screen(2, 4.6, 3.7, -12.7, 4.9, -2.6, .62, n(2), lines(p.caps.map(x => x[0])));
@@ -352,6 +363,10 @@
     /* enquiry desk */
     const d = G(s, 10.9, 0, 4); d.rotation.y = -.35; B(d, 4.2, .16, 1.7, "#ffffff", 0, 1.35); B(d, 3.9, 1.35, .14, dk, 0, 0, .6); B(d, 3.9, .1, .18, L(ac), 0, .12, .6); for (const x of [-1.85, 1.85]) B(d, .16, 1.35, 1.4, "#d5dbe4", x); B(d, 1.3, .85, .08, dk, -.9, 1.75, -.2); B(d, .14, .3, .1, dk, -.9, 1.5, -.25); B(d, .9, .04, .6, "#f3f5f8", .9, 1.51, .1); sign(d, "Enquiry and partnerships", 3.6, .5, null, "#ffffff", 0, .78, .685); C(d, .5, .5, .14, dk, 0, .85, -1.7); C(d, .08, .08, .85, dk, 0, 0, -1.7, 8); B(d, 1, 1.1, .14, dk, 0, 1, -2.15); area(4.6, 3, 3, 10.9, 1.5, 3.8, 9); spots[9] = { g: d, at: V(10.9, 3.3, 4), look: V(10.9, 1.5, 4), far: 8.4, turn: -.35, up: 1.3 };
     for (const [x, z] of [[-17.6, 8], [17.6, 8], [-4.9, -7], [4.9, -7]]) { C(s, .5, .38, .85, "#ffffff", x, 0, z, 14); S(s, .66, "#3f7d54", x, 1.45, z, 1); S(s, .46, "#4f9566", x + .2, 2.1, z - .1, 1); }
+    /* lit air above the demonstration platform */
+    { const g = new THREE.CylinderGeometry(.9, 3.5, 11.6, 40, 1, true), c = [], n = g.attributes.position; for (let k = 0; k < n.count; k++) { const a = n.getY(k) > 0 ? .5 : 0; c.push(.56 * a, .78 * a, a); } g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.position.set(0, 6.9, 1.4); m.renderOrder = 5; s.add(m); s.userData.unseen = [m]; }
+    /* smooth, slightly glossy surfaces that reflect this room */
+    { const made = new Map(); s.traverse(o => { const q = o.isMesh && o.material; if (!q || !q.isMeshLambertMaterial || q.transparent || q.emissive.getHex()) return; if (!made.has(q)) { const k = q.color, metal = k.r + k.g + k.b < .5; made.set(q, new THREE.MeshStandardMaterial({ color: k, map: q.map, side: q.side, roughness: metal ? .30 : .46, metalness: metal ? .45 : .06, envMapIntensity: .8 })); } o.material = made.get(q); }); s.environment = campus.env(s, 4.5); }
     return rooms[p.id] = { s, anim, spots, hit, i };
   }
   const scopes = {}; function scope(k, ac) { return scopes[k + ac] ||= tex(340, 200, (c, W, H) => { c.fillStyle = "#07182c"; c.fillRect(0, 0, W, H); c.strokeStyle = "#1b3a5e"; c.lineWidth = 1; for (let x = 0; x < W; x += 34) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); } c.strokeStyle = k === 1 ? "#ffb35c" : "#5fe0ff"; c.lineWidth = 5; c.beginPath(); for (let x = 0; x < W; x += 3) { const t = x / W * 14, y = k === 0 ? Math.sin(t) * Math.exp(-t / 9) : k === 1 ? 1 - Math.exp(-.5 * t) * Math.cos(1.6 * t) - .6 : Math.sign(Math.sin(t * 1.4)) * .7; c.lineTo(x, H / 2 - y * H * .32); } c.stroke(); }); }
@@ -378,8 +393,8 @@
   const veil = $("#veil");
   const through = fn => fn(); /* opening, leaving and jumping are instant: only the Next button plays a transition */
   function snap() { const d = eyeNow(); camP.copy(d.p); camL.copy(d.l); shift.x = d.sx; shift.y = d.sy; }
-  function drive(i) { mode = "road"; if (view === "aerial") view = "iso"; dest = Math.max(0, Math.min(N, i)); const at = Math.round(t); goal = calm ? dest : Math.abs(dest - t) <= 1 ? dest : at + Math.sign(dest - at); hold = 0; look.tx = look.ty = 0; if (calm) t = goal; report(); }
-  function jump(i) { through(() => { out(); mode = "road"; if (view === "aerial") view = "iso"; if (Math.round(t) !== i || !i || moving()) came = Math.max(0, i - 1); t = goal = dest = i; hold = 0; still(); snap(); report(); }); }
+  function drive(i) { mode = "road"; if (view === "aerial" || view === "drone") view = "iso"; dest = Math.max(0, Math.min(N, i)); const at = Math.round(t); goal = calm ? dest : Math.abs(dest - t) <= 1 ? dest : at + Math.sign(dest - at); hold = 0; look.tx = look.ty = 0; if (calm) t = goal; report(); }
+  function jump(i) { through(() => { out(); mode = "road"; if (view === "aerial" || view === "drone") view = "iso"; if (Math.round(t) !== i || !i || moving()) came = Math.max(0, i - 1); t = goal = dest = i; hold = 0; still(); snap(); report(); }); }
   function whole(v) { const go = () => { out(); mode = "all"; if (v) view = v; else if (view === "street") view = "iso"; look.tx = look.ty = 0; report(); }; mode === "room" ? through(() => { go(); still(); snap(); }) : go(); }
   function out() { heat(-1); current = null; focus = -1; roomTags.forEach(b => b.hidden = true); }
   function show(i, z = -1, w = false) { heat(-1); dive = -1; mode = "room"; marks.forEach(m => m.tag.hidden = true); ready = i; if (Math.round(t) !== i || moving()) came = Math.max(0, i - 1); t = goal = dest = i; current = room(i); focus = z; wide = w; still(); report(); }
@@ -429,9 +444,10 @@
   const Y = V(0, 1, 0), narrow = () => W / H < 1, home = () => document.body.dataset.view === "home", pitch = () => document.body.dataset.view === "pitch";
   function swing(p, l) { const d = p.clone().sub(l).applyAxisAngle(Y, look.x); d.y *= 1 + look.y * 1.6; return d.add(l); }
   function allEye() {
+    if (view === "drone" && !home()) { const back = (du - 6.2 / flyL + 1) % 1, p = fly.getPointAt(back), l = fly.getPointAt((du + 11 / flyL) % 1); p.y += 1.9; l.y -= .4; l.lerp(drone.position, .35); if (narrow()) p.sub(l).multiplyScalar(1.15).add(l); return { p: swing(p, l), l, sx: 0, sy: 0 }; }
     const hm = home(), l = V(hm ? 4 : 4, -2, hm ? 8 : 14).add(hm ? V(0, 0, 0) : pan), asp = W / H, k = (hm ? 1 : zoom) * (narrow() ? 1.62 : Math.max(hm ? 1 : 1.04, 1.7 / asp)), a = calm || !hm ? 0 : Math.sin(now * .07) * .09, air = view === "aerial" && !hm;
     const p = air ? V(l.x, 425 * k, l.z + 58 * k) : V(l.x + Math.sin(a) * 190 * k, 88 * k, l.z + Math.cos(a) * 190 * k);
-    return { p: swing(p, l), l, sx: hm && !narrow() ? -.17 : 0, sy: hm ? narrow() ? .2 : .02 : .01 };
+    return { p: swing(p, l), l, sx: narrow() ? 0 : hm ? -.17 : .06, sy: hm ? narrow() ? .2 : .02 : .01 };
   }
   function roadEye() {
     const u = t / N, p = eyes.getPoint(u), l = aims.getPoint(u), leg = Math.min(N - 1, Math.floor(t)), k = Math.sin(Math.PI * Math.max(0, Math.min(1, t - leg)));
@@ -458,10 +474,10 @@
   }
 
   /* building names never cover one another: the one behind moves up */
-  function spread() { const a = marks.filter(m => !m.tag.hidden).map(m => { return { el: m.tag, x: m.tag.px, y: m.tag.py, w: m.tag.offsetWidth + 6, h: m.tag.offsetHeight + 3 }; }).sort((p, q) => q.y - p.y); a.forEach((b, i) => { for (let n = 0; n < 9; n++) { const c = a.slice(0, i).find(c => Math.abs(c.x - b.x) < (c.w + b.w) / 2 && b.y > c.y - c.h && b.y - b.h < c.y); if (!c) break; b.y = c.y - c.h; } if (b.y - b.h < 64) { b.el.hidden = true; return; } b.el.style.transform = `translate(${b.x}px,${b.y}px) translate(-50%,-100%)`; }); }
+  function spread() { const a = marks.filter(m => !m.tag.hidden).map(m => { return { el: m.tag, x: m.tag.px, y: m.tag.py, w: m.tag.offsetWidth + 6, h: m.tag.offsetHeight + 3 }; }).sort((p, q) => q.y - p.y); const edge = W > 760 ? W - 335 : 1e9; a.forEach((b, i) => { if (b.x + b.w / 2 > edge && b.y - b.h < 190) b.x = edge - b.w / 2; for (let n = 0; n < 9; n++) { const c = a.slice(0, i).find(c => Math.abs(c.x - b.x) < (c.w + b.w) / 2 && b.y > c.y - c.h && b.y - b.h < c.y); if (!c) break; b.y = c.y - c.h; } if (b.y - b.h < 64) { b.el.hidden = true; return; } b.el.style.transform = `translate(${b.x}px,${b.y}px) translate(-50%,-100%)`; }); }
   let prev = 0;
   function frame(ms) { requestAnimationFrame(frame); if (paused()) { prev = ms; return; } const raw = (ms - prev) / 1000 || .016, dt = Math.min(.05, raw); prev = ms; step(dt);
-    /* keep it smooth: lower the resolution on slow graphics */ if (raw < .5 && ++seen > 20) { slow = slow * .95 + raw * .05; if (slow > .042 && seen > 90 && slim > .55) { slim *= .78; seen = 0; slow = 0; resize(); } } }
+    /* keep it smooth: lower the resolution on slow graphics */ if (raw < .5 && ++seen > 20) { slow = slow * .95 + raw * .05; if (slow > .042 && seen > 90 && slim > .55) { slim *= .78; seen = 0; slow = 0; campus.lite(slim < .7); resize(); } } }
   /* the leg being travelled. It is tied to the stop we are heading for, so it cannot switch early just before arriving */
   const legNow = gap => Math.max(0, Math.min(N - 1, gap > 0 ? Math.min(Math.floor(t + .01), goal - 1) : Math.max(Math.ceil(t - .01) - 1, goal)));
   function step(dt) {
@@ -477,26 +493,30 @@
     trips.forEach((q, i) => { const on = i === leg && mode !== "room"; q.w = calm ? +on : Math.max(0, Math.min(1, q.w + (on ? dt : -dt) * 2.6)); q.g.visible = q.w > .01; if (!q.g.visible) q.off?.(); if (on || q.g.visible) q.go(Math.max(0, Math.min(1, t - i)), calm ? 2 : tick, gap < -.02 ? -1 : 1, q.w); });
     look.x += (look.tx - look.x) * ease(7); look.y += (look.ty - look.y) * ease(7); pan.lerp(panT, ease(8));
     let d = eyeNow(); if (dive >= 0) { const g = marks[dive].g.position; d = { p: V(g.x, 4, g.z + 13), l: V(g.x, 4, g.z), sx: 0, sy: 0 }; }
-    const k = ease(dive >= 0 ? 4.5 : mode === "all" ? 3 : mode === "room" ? 4 : 3.4);
+    const k = ease(dive >= 0 ? 4.5 : mode === "all" ? (view === "drone" && !home() ? 7 : 3) : mode === "room" ? 4 : 3.4);
     camP.lerp(d.p, k); camL.lerp(d.l, k); shift.x += (d.sx - shift.x) * k; shift.y += (d.sy - shift.y) * k;
     cam.position.copy(camP); cam.lookAt(camL); cam.setViewOffset(W, H, shift.x * W, shift.y * H, W, H); cam.updateMatrixWorld();
     if (mode === "room") {
       current.anim.forEach(f => f(time));
       roomTags.forEach((el, j) => place(el, current.spots[j].at, focus < 0 && W > 640 && !UI.covered()));
-      if (!window.__nodraw) campus.draw(current.s, cam, false);
+      if (!window.__nodraw) campus.draw(current.s, cam, false, dt);
     } else {
+      if (!calm || view === "drone") pilot(dt, now);
       campus.step(calm ? 0 : dt, time);
       spin.forEach(f => f(time));
       const at = Math.round(t), show = dive < 0 && !home() && !UI.covered();
-      marks.forEach((m, j) => { const pos = V(m.g.position.x, m.top + .5, m.g.position.z); place(m.tag, pos, show && mode === "all"); });
+      marks.forEach((m, j) => { const pos = V(m.g.position.x, m.top + .5, m.g.position.z); place(m.tag, pos, show && mode === "all" && view !== "drone"); });
       city.fog.density = .0023 * Math.min(1, 205 / Math.max(1, camP.distanceTo(camL)));
-      if (show && mode === "all") spread();
-      if (!window.__nodraw) campus.draw(city, cam, true);
+      if (show && mode === "all" && view !== "drone") spread();
+      const inFlight = mode === "all" && view === "drone" && !home(); campus.focus(inFlight ? drone.position : mode === "road" && moving() ? trips[came].at : null); campus.rain(rainOn || inFlight && droneShower ? 1 : 0);
+      if (now - hudAt > .12 || !inFlight) { hudAt = now; const X = dA.x + dB.x * 30, Z = dA.z + dB.z * 30, off = q => Math.hypot(q.g.position.x - X, q.g.position.z - Z), m = inFlight && marks.reduce((a, b) => off(b) < off(a) ? b : a), near = m && off(m) < 27; UI.hud(inFlight && !UI.covered(), dA.y * 1.8, dv * 1.8 * 3.6, near ? m.p.name : "", du); }
+      if (!window.__nodraw) campus.draw(city, cam, true, dt);
     }
   }
   window.city = { shown: () => trips.map((q, i) => q.g.visible ? i : -1).filter(i => i >= 0), drive, jump, enter, show, leave, whole, step, zoomBy,
     focus(z, w) { focus = z; wide = !!w; }, reset() { zoom = 1; panT.set(0, 0, 0); look.tx = look.ty = 0; },
     setView(x) { view = x; zoom = 1; panT.set(0, 0, 0); look.tx = look.ty = 0; if (x === "street") { if (mode === "all") drive(Math.round(goal)); else if (mode === "room") leave(); else report(); } else whole(x); },
+    get raining() { return rainOn; }, toggleRain() { rainOn = !rainOn; return rainOn; }, flight: { at: u => fly.getPointAt(u), length: flyL, set(u) { du = u; } },
     skip() { if (mode === "road") jump(dest); }, get busy() { return busy; }, moving,
     map: { roads: campus.ROADS.map(([q, w]) => [q.getPoints(60).map(p => [p.x, p.z]), w, q.closed]), lake: campus.LAKE, plan: campus.plan, at: marks.map(m => [m.g.position.x, m.g.position.z]) }, state: () => ({ mode, t: +t.toFixed(2), goal, dest, view, focus, calls: gl.info.render.calls, tris: gl.info.render.triangles }) };
   snap(); report(); UI.ready();

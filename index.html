@@ -29,9 +29,10 @@
 </main>
 
 <div id="views" class="cluster" role="group" aria-label="City view">
-  <div class="seg"><button data-cv="iso">Isometric</button><button data-cv="aerial">Aerial</button><button data-cv="street">Street</button></div>
-  <div class="seg"><button data-zoom="1.25" aria-label="Zoom out">−</button><button data-zoom=".8" aria-label="Zoom in">+</button><button id="resetCam">Reset</button></div>
+  <div class="seg"><button data-cv="iso">Isometric</button><button data-cv="aerial">Aerial</button><button data-cv="street">Street</button><button data-cv="drone">Drone</button></div>
+  <div class="seg"><button data-zoom="1.25" aria-label="Zoom out">−</button><button data-zoom=".8" aria-label="Zoom in">+</button><button id="resetCam">Reset</button><button id="rainB" aria-pressed="false">Rain</button></div>
 </div>
+<div id="hud" hidden><span id="hudH"></span><i aria-hidden="true"><u></u></i><span id="hudV"></span><b id="hudN"></b></div>
 
 <section id="stop" aria-live="polite" hidden><h2></h2><p></p><div class="row"><button class="btn" id="goIn">Enter building</button><button class="btn ghost" id="goNext">Next stop</button></div></section>
 <p id="say" role="status" hidden></p>

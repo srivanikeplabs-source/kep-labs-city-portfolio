@@ -1,4 +1,4 @@
-# KEP Labs Experience City, V4.0
+# KEP Labs Experience City, V5.0
 
 A static website: no build step. Open `index.html` through any web host (GitHub Pages works).
 

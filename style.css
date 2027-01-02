@@ -154,3 +154,7 @@ dialog{border:0;padding:0;color:var(--ink);background:#fff;border-radius:20px;wi
 .lead2 h3{margin:26px 0 8px;font-size:22px}
 @media(max-width:760px){.ways span{display:none}.ways button,[data-view=home] .ways button{min-height:52px}.ways{margin:12px 0 10px}#home h1{font-size:34px;margin-bottom:8px}#home .btn{min-height:44px;padding:6px 14px;font-size:15px}.kicker{margin-bottom:6px;font-size:16px}.lift{grid-template-columns:1fr}.floorcard{order:-1;position:static}.pics{grid-template-columns:1fr 1fr}.ind{grid-template-columns:1fr}#mapS text:not(.n){display:none}#mapS .n{font-size:10px}}
 .wrap h3+.chain{margin-top:14px}
+#hud{position:fixed;z-index:5;left:50%;top:84px;transform:translateX(-50%);grid-template-columns:5ch minmax(120px,210px) 9ch;gap:4px 14px;align-items:center;color:#fff;font-weight:600;font-size:19px;text-shadow:0 1px 8px #0009;font-variant-numeric:tabular-nums;pointer-events:none}
+#hud,#hud[hidden]{display:none}[data-view=city][data-mode=all] #hud:not([hidden]){display:grid}#hud i{height:6px;border-radius:3px;background:#ffffff4d;overflow:hidden}#hud u{display:block;height:100%;background:#f58e37}#hudH{text-align:right}#hudN{grid-column:1/-1;text-align:center;font-size:34px;font-weight:700;letter-spacing:-.01em;min-height:1.2em}
+.flying[data-mode=all] #route{display:none!important}
+@media(max-width:760px){#hud{top:170px;font-size:16px;grid-template-columns:5ch 110px 9ch}#hudN{font-size:26px}#stage{filter:contrast(1.05) saturate(1.1)}}
